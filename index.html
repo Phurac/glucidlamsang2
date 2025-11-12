@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Kiểm Tra: 50 Câu Vận Dụng Lâm Sàng về Chuyển Hóa Glucid</title>
+    <style>
+        /* --- Cài đặt cơ bản và màu sắc --- */
+        :root {
+            --primary-color: #007bff; /* Màu xanh dương (Vận dụng) */
+            --primary-hover: #0056b3;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #343a40;
+            --level-vandung: #007bff; 
+            --explanation-bg: #e6f7ff; /* Nền xanh nhạt */
+            --explanation-text: #004085; /* Text xanh đậm */
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: var(--card-bg);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: var(--primary-hover);
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 3px solid var(--primary-hover);
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            font-size: 1.1em;
+            color: #6c757d;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+
+        /* --- Định dạng Thẻ Câu Hỏi (Question Card) --- */
+        .question-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #495057;
+            word-wrap: break-word;
+        }
+        
+        .question-level {
+            font-style: italic;
+            font-size: 0.85em;
+            margin-bottom: 5px;
+            color: var(--level-vandung);
+        }
+
+        /* --- Định dạng Đáp án (Options) --- */
+        .options label {
+            display: block;
+            margin: 8px 0;
+            padding: 10px;
+            background-color: #f1f1f1;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border: 1px solid transparent;
+            word-wrap: break-word;
+        }
+
+        .options label:hover {
+            background-color: #e2e6ea;
+        }
+
+        input[type="radio"] {
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        /* --- Hiệu ứng Chấm điểm --- */
+        .selected-correct {
+            background-color: var(--success-color) !important;
+            color: white;
+            border-color: var(--success-color) !important;
+        }
+
+        .selected-incorrect {
+            background-color: var(--error-color) !important;
+            color: white;
+            border-color: var(--error-color) !important;
+        }
+
+        .unselected-correct {
+            background-color: #d4edda; 
+            border: 2px dashed var(--success-color);
+            color: var(--success-color);
+        }
+
+        .question-card.incorrect-card {
+            border: 1px solid var(--error-color);
+            box-shadow: 0 0 5px rgba(220, 53, 69, 0.5);
+        }
+
+        .question-card.correct-card {
+            border: 1px solid var(--success-color);
+        }
+
+        /* --- Định dạng Giải thích (Explanation) --- */
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            border-left: 5px solid var(--explanation-text);
+            background-color: var(--explanation-bg);
+            color: var(--explanation-text);
+            border-radius: 4px;
+            font-style: italic;
+            font-size: 0.9em;
+            display: none; 
+            word-wrap: break-word;
+        }
+
+        .explanation strong {
+            font-style: normal;
+        }
+
+        /* --- Định dạng Nút (Buttons) --- */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            font-weight: bold;
+            flex-grow: 1;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-submit {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-redo {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-redo:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        /* --- Kết quả Tổng quát --- */
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            display: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🔬 Bài Kiểm Tra: 50 Câu Vận Dụng Lâm Sàng về Chuyển Hóa Glucid</h1>
+    <h2>Mức độ: Vận dụng Lâm sàng (Giải thích cơ chế bệnh lý)</h2>
+
+    <form id="quizForm">
+        </form>
+
+    <div class="controls">
+        <button type="button" class="btn btn-submit" onclick="scoreQuiz()">Nộp Bài & Chấm Điểm</button>
+        <button type="button" class="btn btn-redo" onclick="resetQuiz()">Làm Lại</button>
+    </div>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    // --- KHỐI DỮ LIỆU CÂU HỎI (50 CÂU VẬN DỤNG LÂM SÀNG) ---
+    // Đã sửa lỗi định dạng ký hiệu hóa học sang HTML
+    // Đáp án: 0=A, 1=B, 2=C, 3=D
+    const quizData = [
+        // --- DM & HORMONE ĐIỀU HÒA (10 câu) ---
+        {
+            q: "Một bệnh nhân Đái tháo đường (ĐTĐ) type 1 nhập viện trong tình trạng Ketoacidosis. Cơ chế sinh hóa chính gây ra tình trạng này là gì?",
+            a: ["Ứ đọng Glucose-6-phosphat (G6P)", "Tăng thoái hóa Acid béo tạo quá nhiều **Acetyl CoA** vượt quá khả năng xử lý của chu trình Krebs", "Giảm tổng hợp $\\text{NADPH}$ trong $\\text{HMP}$", "Tăng $\\text{Aldolase B}$ trong gan"],
+            c: 1, 
+            exp: "Thiếu $\\text{Insulin}$ làm cơ thể chuyển sang thoái hóa $\\text{Lipid}$. Acid béo thoái hóa tạo ra lượng lớn $\\text{Acetyl CoA}$. Lượng $\\text{Acetyl CoA}$ dư thừa này được chuyển hóa thành $\\text{Thể Ketone}$ ở gan (Ketogenesis), gây ra nhiễm $\\text{acid ketone}$.",
+            color: 2
+        },
+        {
+            q: "Xét nghiệm $\\text{HbA}1\text{c}$ (Hemoglobin $\\text{A}1\text{c}$) được sử dụng để theo dõi đường huyết dài hạn. Cơ sở sinh hóa của xét nghiệm này là gì?",
+            a: ["Phản ứng $\\text{Phosphoryl hóa}$ $\\text{Hb}$ $\\text{A}$", "Sự gắn $\\text{Glucose}$ vào $\\text{Hemoglobin}$ bằng phản ứng $\\text{Glycation không enzym}$ (Non-enzymatic)", "Sự gắn $\\text{Galactose}$ vào $\\text{Hemoglobin}$", "Sự hoạt hóa $\\text{PFK}-1$ bởi $\\text{Glucose}$"],
+            c: 1,
+            exp: "Hb$\text{A}1\text{c}$ là $\\text{Hemoglobin}$ bị $\\text{Glycation}$ bởi $\\text{Glucose}$. Đây là một phản ứng $\\text{không enzym}$ (non-enzymatic) tỷ lệ thuận với nồng độ $\\text{Glucose}$ trong máu, phản ánh đường huyết trung bình trong 2-3 tháng qua.",
+            color: 2
+        },
+        {
+            q: "Thuốc $\\text{Metformin}$ thường dùng cho $\\text{ĐTĐ}$ type 2 có cơ chế chính là ức chế $\\text{tân tạo đường}$ ở gan. Điều này được thực hiện bằng cách nào?",
+            a: ["Ức chế trực tiếp $\\text{Hexokinase}$", "Hoạt hóa $\\text{Insulinase}$ để tiêu hủy $\\text{Insulin}$ dư thừa", "Kích hoạt $\\text{AMP}$-Activated $\\text{Protein Kinase}$ ($\text{AMPK}$), làm giảm biểu hiện các enzym $\\text{tân tạo đường}$", "Ức chế $\\text{SGLT}1$ ở ruột"],
+            c: 2,
+            exp: "Metformin kích hoạt $\\text{AMPK}$. $\\text{AMPK}$ ức chế các con đường $\\text{đồng hóa}$ tiêu tốn $\\text{ATP}$ (như $\\text{tân tạo đường}$), do đó làm giảm sản xuất $\\text{Glucose}$ từ gan.",
+            color: 2
+        },
+        {
+            q: "Tại sao bệnh nhân ĐTĐ không kiểm soát tốt thường có triệu chứng tiểu nhiều và khát nước (đa niệu, đa khát)?",
+            a: ["Do $\\text{Glucagon}$ làm tăng sản xuất nước tiểu", "Do $\\text{Glucose}$ máu cao vượt $\\text{Tm}$ thận, gây $\\text{lợi tiểu thẩm thấu}$ (Glucosuria & Osmotic Diuresis)", "Do $\\text{Insulin}$ kích thích trung tâm khát", "Do $\\text{Hypothalamus}$ bị tổn thương"],
+            c: 1,
+            exp: "Khi $\\text{Glucose}$ máu vượt $\\text{ngưỡng hấp thu}$ của thận, $\\text{Glucose}$ thải ra ngoài kéo theo nước (lợi tiểu thẩm thấu), gây mất nước và kích thích trung tâm khát.",
+            color: 2
+        },
+        {
+            q: "Vai trò sinh học chính của việc tăng $\\text{Glucagon}$ trong trạng thái đói kéo dài (ví dụ, ĐTĐ Type 1) là gì?",
+            a: ["Kích thích hấp thu $\\text{Glucose}$ vào cơ", "Hoạt hóa $\\text{Glycogen Synthase}$", "Tăng $\\text{Glucose}$ máu bằng cách kích thích $\\text{thoái hóa Glycogen}$ và $\\text{Tân tạo đường}$", "Ức chế $\\text{PFK}-1$"],
+            c: 2,
+            exp: "Glucagon là hormone báo hiệu trạng thái $\\text{hạ đường huyết}/\text{đói}$. Nó tác động lên gan để tăng $\\text{Glucose}$ máu thông qua hai cơ chế chính: $\\text{Glycogenolysis}$ và $\\text{Gluconeogenesis}$.",
+            color: 2
+        },
+        {
+            q: "Sự ức chế $\\text{Pyruvat Dehydrogenase}$ ($\text{PDH}$) trong tình trạng $\\text{ĐTĐ}$ do $\\text{Acetyl CoA}$ dư thừa có ý nghĩa lâm sàng gì?",
+            a: ["Tăng tổng hợp $\\text{Glycogen}$", "Ngăn chặn $\\text{Pyruvat}$ đi vào $\\text{Chu trình Krebs}$, buộc $\\text{Pyruvat}$ chuyển thành $\\text{Lactate}$ hoặc $\\text{Oxaloacetat}$ ($\text{Tân tạo đường}$)", "Tăng $\\text{Lipogenesis}$", "Làm giảm $\\text{Lactate}$ máu"],
+            c: 1,
+            exp: "Acetyl $\\text{CoA}$ (từ $\\text{Acid béo}$ thoái hóa) ức chế $\\text{PDH}$. Điều này buộc $\\text{Pyruvat}$ phải chuyển thành $\\text{Oxaloacetat}$ để khởi đầu $\\text{Tân tạo đường}$, ưu tiên $\\text{Lipid}$ làm năng lượng và $\\text{Glucose}$ được bảo tồn cho não.",
+            color: 2
+        },
+        {
+            q: "Tại sao nồng độ $\\text{Fructose} 2,6-\text{bisphosphat}$ ($\text{F}2,6\text{BP}$) trong gan lại thấp ở bệnh nhân $\\text{ĐTĐ}$ type 1?",
+            a: ["Vì $\\text{Insulin}$ hoạt hóa $\\text{F}2,6\text{BP}$", "Vì $\\text{Glucagon}$ hoạt hóa $\\text{PFK}-2/\text{FBPase}-2$ ở dạng $\\text{FBPase}-2$ ($\text{ức chế PFK}-2$)", "Vì $\\text{Glucose}$ không thể vào gan", "Vì $\\text{Acetyl CoA}$ ức chế $\\text{F}2,6\text{BP}$"],
+            c: 1,
+            exp: "Trong $\\text{ĐTĐ}$ type 1, $\\text{Insulin}$ thấp và $\\text{Glucagon}$ cao. $\\text{Glucagon}$ kích hoạt $\\text{Protein Kinase A}$ ($\text{PKA}$), $\\text{PKA}$ $\\text{Phosphoryl hóa}$ phức hợp $\\text{PFK}-2/\text{FBPase}-2$ làm tăng hoạt tính $\\text{FBPase}-2$, phân hủy $\\text{F}2,6\text{BP}$. $\\text{F}2,6\text{BP}$ thấp dẫn đến $\\text{ức chế đường phân}$ và $\\text{kích thích tân tạo đường}$.",
+            color: 2
+        },
+        {
+            q: "Tác dụng lâm sàng chính của $\\text{Cortisol}$ (Hormone $\\text{stress}$) đối với $\\text{chuyển hóa Glucid}$ là gì?",
+            a: ["Kích thích hấp thu $\\text{Glucose}$ vào cơ", "Ức chế $\\text{Glycogenolysis}$", "Tăng $\\text{Glucose}$ máu bằng cách kích thích $\\text{thoái hóa Protein}$ ($\text{Acid amin}$) và $\\text{Tân tạo đường}$", "Ức chế $\\text{Pyruvat Kinase}$"],
+            c: 2,
+            exp: "Cortisol là hormone $\\text{chống Insulin}$ và $\\text{Catabolic}$. Nó thúc đẩy $\\text{thoái hóa Protein}$ để cung cấp $\\text{Acid amin}$ làm $\\text{cơ chất}$ cho $\\text{Tân tạo đường}$ ở gan, từ đó làm tăng $\\text{Glucose}$ máu.",
+            color: 2
+        },
+        {
+            q: "Điều trị $\\text{Insulin}$ liều cao cho bệnh nhân $\\text{ĐTĐ}$ type 1 làm $\\text{hạ đường huyết}$ (Insulin shock). Nguyên nhân trực tiếp là gì?",
+            a: ["$\text{Insulin}$ làm tăng $\\text{G}6\text{Pase}$", "Sự hoạt hóa $\\text{Acetyl CoA Carboxylase}$ quá mức", "Tăng đột ngột vận chuyển $\\text{Glucose}$ vào tế bào (nhờ $\\text{GLUT}4$) và ức chế quá trình $\\text{tạo glucose}$ từ gan", "Tăng sản xuất $\\text{Lactate}$ ở cơ",],
+            c: 2,
+            exp: "Insulin là hormone $\\text{hạ đường huyết}$ mạnh nhất. Nó nhanh chóng kích thích $\\text{GLUT}4$ đưa $\\text{Glucose}$ vào mô $\\text{mỡ}/\text{cơ}$ và đồng thời $\\text{ức chế sản xuất glucose}$ của gan (Glycogenolysis và Gluconeogenesis).",
+            color: 2
+        },
+        {
+            q: "Tại sao việc nhiễm trùng hoặc chấn thương có thể làm $\\text{tăng đường huyết}$ đột ngột ở bệnh nhân $\\text{ĐTĐ}$ type 2?",
+            a: ["Vi khuẩn sử dụng $\\text{Glucose}$ làm $\\text{kháng nguyên}$", "Phản ứng $\\text{stress}$ tăng $\\text{Adrenalin}$ và $\\text{Cortisol}$, gây $\\text{kháng Insulin}$ và tăng $\\text{Tân tạo đường}$", "Nhiễm trùng làm tăng $\\text{Glycogen}$ dự trữ", "Chấn thương làm tăng $\\text{Hexokinase}$"],
+            c: 1,
+            exp: "Phản ứng $\\text{Stress}$ ($\text{Nhiễm trùng}/\text{Chấn thương}$) làm tăng hormone $\\text{stress}$ ($\text{Adrenalin}, \text{Cortisol}$). Các hormone này $\\text{đối kháng Insulin}$, kích thích $\\text{Tân tạo đường}$ và $\\text{Glycogenolysis}$ ở gan, dẫn đến tăng đường huyết đột ngột.",
+            color: 2
+        },
+        // --- BỆNH LÝ BẨM SINH (10 câu) ---
+        {
+            q: "Trẻ sơ sinh có triệu chứng $\\text{Gan to}$, $\\text{Hạ đường huyết}$ nặng và $\\text{Nhiễm acid Lactic}$. Bệnh dự trữ $\\text{Glycogen}$ type $\\text{I}$ ($\text{Bệnh Gierke}$) do thiếu $\\text{Glucose}-6-\text{phosphatase}$ ở gan có cơ chế nào gây ra $\\text{Lactic Acidosis}$?",
+            a: ["Thiếu $\\text{G}6\text{Pase}$ làm $\\text{Glucose}$ không được vận chuyển ra khỏi tế bào $\\text{Gan}$", "Sự $\\text{ứ đọng G}6\text{P}$ buộc $\\text{chất chuyển hóa}$ phải đi vào con đường $\\text{Đường phân}$, $\\text{tăng sản xuất Pyruvat/Lactate}$", "Thiếu $\\text{Enzym}$ tách $\\text{nhánh}$", "$\text{Lactate}$ được chuyển hóa thành $\\text{Pyruvat}$"],
+            c: 1,
+            exp: "Trong $\\text{Bệnh Gierke}$, $\\text{G}6\text{P}$ $\\text{ứ đọng}$ trong tế bào. Lượng $\\text{G}6\text{P}$ dư thừa này bị đẩy vào con đường $\\text{Đường phân}$, tạo ra $\\text{Pyruvat}$ và $\\text{Lactate}$ với tốc độ cao, dẫn đến $\\text{Lactic Acidosis}$ và $\\text{Hạ đường huyết}$.",
+            color: 2
+        },
+        {
+            q: "Một vận động viên bị $\\text{chuột rút}$ đau đớn sau khi tập luyện cường độ cao, và xét nghiệm cho thấy không có sự tăng $\\text{Lactate}$ máu sau gắng sức. Bệnh lý có khả năng là gì?",
+            a: ["Bệnh $\\text{Gierke}$", "Thiếu $\\text{Lysosomal alpha-Glucosidase}$ ($\text{Pompe}$)", "Thiếu $\\text{Glycogen Phosphorylase cơ}$ ($\text{Bệnh McArdle}$)", "Thiếu $\\text{Pyruvat Dehydrogenase}$"],
+            c: 2,
+            exp: "Bệnh $\\text{McArdle}$ ($\text{GSD}$ type $\text{V}$) là thiếu $\\text{Glycogen Phosphorylase}$ ở cơ. Cơ không thể $\\text{thoái hóa Glycogen}$ để tạo $\\text{G}6\text{P}$ và $\\text{Pyruvat}$ cho $\\text{Đường phân}$. Do đó, không có $\\text{Lactate}$ được sản xuất, và cơ phải phụ thuộc vào $\\text{Glucose}$ máu, gây $\\text{chuột rút}$ khi gắng sức.",
+            color: 2
+        },
+        {
+            q: "Trẻ sơ sinh bị $\\text{Galactose}$ máu cổ điển ($\text{GALT}$ thiếu hụt). Tại sao $\\text{Cataract}$ ($\text{Đục thủy tinh thể}$) là một biến chứng thường gặp, kể cả khi đã loại bỏ $\\text{Galactose}$?",
+            a: ["Do $\\text{Aldolase Reductase}$ chuyển $\\text{Galactose}$ $\\text{tích tụ}$ thành $\\text{Galactitol}$ có tính $\\text{thẩm thấu}$ cao, kéo nước vào $\\text{Thủy tinh thể}$", "Do thiếu $\\text{G}6\text{PD}$", "Do $\\text{Galactose}$-1-$\text{phosphat}$ trực tiếp gây độc $\\text{Thủy tinh thể}$", "Do $\\text{Cataract}$ là biến chứng của $\\text{Hạ đường huyết}$"],
+            c: 0,
+            exp: "Trong $\\text{Galactosemia}$, $\\text{Galactose}$ tích tụ. $\\text{Aldose Reductase}$ chuyển $\\text{Galactose}$ thành $\\text{Galactitol}$. $\\text{Galactitol}$ không thể khuếch tán ra ngoài và có hoạt tính $\\text{thẩm thấu}$ mạnh, gây $\\text{phù nề}$ tế bào $\\text{Thủy tinh thể}$ và $\\text{Cataract}$ sớm.",
+            color: 2
+        },
+        {
+            q: "Bệnh nhân có đột biến thiếu $\\text{Aldolase B}$ ($\text{Bất dung nạp Fructose di truyền}$ - $\\text{HFI}$). Sau khi uống nước trái cây, bệnh nhân có $\\text{Hạ đường huyết}$. Cơ chế là gì?",
+            a: ["Fructose làm tăng $\\text{Insulin}$", "Sự $\\text{ứ đọng Fructose}-1-\text{phosphat}$ ($\text{F}1\text{P}$) $\\text{ức chế Allosteric}$ đối với $\\text{Phosphorylase}$ (thoái $\\text{Glycogen}$) và $\\text{Fructose} 1,6-\text{bisphosphatase}$ ($\text{Tân tạo đường}$)", "Sự $\\text{ứ đọng F}1\text{P}$ làm tăng $\\text{ATP}$", "Fructose ức chế $\\text{Glucagon}$"],
+            c: 1,
+            exp: "Thiếu $\\text{Aldolase B}$ làm $\\text{F}1\text{P}$ $\\text{tích tụ}$. $\\text{F}1\text{P}$ là chất $\\text{ức chế Allosteric}$ mạnh mẽ đối với $\\text{Glycogen Phosphorylase}$ và $\\text{Fructose} 1,6-\text{bisphosphatase}$, ngăn cản gan $\\text{sản xuất Glucose}$ ($\text{Glycogenolysis}$ và $\\text{Gluconeogenesis}$), gây $\\text{Hạ đường huyết}$.",
+            color: 2
+        },
+        {
+            q: "Bệnh $\\text{Pompe}$ ($\text{GSD}$ type $\text{II}$) do thiếu $\\text{Lysosomal alpha-Glucosidase}$. Triệu chứng lâm sàng nổi bật nhất là gì?",
+            a: ["Hạ đường huyết nặng", "Tổn thương $\\text{Thần kinh}$ và $\\text{Thận}$", "Bệnh cơ tim và $\\text{Yếu cơ}$ (Do $\\text{Glycogen}$ tích tụ trong $\\text{Lysosome}$ cơ tim/xương)", "Tăng $\\text{Lactate}$ máu"],
+            c: 2,
+            exp: "Enzym này thoái $\\text{Glycogen}$ trong $\\text{Lysosome}$. Khi thiếu, $\\text{Glycogen}$ tích tụ trong $\\text{Lysosome}$ của hầu hết các tế bào, đặc biệt là $\\text{Cơ tim}$ và $\\text{Cơ xương}$, gây bệnh $\\text{Cơ tim}$ phì đại tiến triển và $\\text{Yếu cơ}$.",
+            color: 2
+        },
+        {
+            q: "Tại sao bệnh nhân $\\text{Thiếu Lactase}$ có triệu chứng $\\text{Tiêu chảy}$ $\\text{Acid}$?",
+            a: ["Lactase dư thừa gây độc", "Lactose không tiêu hóa được bị $\\text{vi khuẩn}$ $\\text{ruột già}$ $\\text{lên men}$ tạo ra $\\text{Acid Lactic}$ và các $\\text{Acid béo chuỗi ngắn}$, làm $\\text{giảm pH}$ phân", "Lactose là chất độc thần kinh", "Thiếu $\\text{Lactase}$ gây tăng $\\text{Na}^{+}$"],
+            c: 1,
+            exp: "Lactose không tiêu hóa được sẽ được $\\text{vi khuẩn}$ $\\text{ruột già}$ sử dụng làm cơ chất $\\text{lên men}$ $\\text{kỵ khí}$, tạo ra một lượng lớn $\\text{Acid Lactic}$ và $\\text{Acid béo chuỗi ngắn}$, gây $\\text{giảm pH}$ phân (tiêu chảy $\\text{acid}$) và $\\text{đầy hơi}$ (do $\\text{khí}$).",
+            color: 2
+        },
+        {
+            q: "Phản ứng nào trong chuyển hóa $\\text{Glucid}$ ở người liên quan trực tiếp đến $\\text{tích tụ Sorbitol}$ gây biến chứng $\\text{ĐTĐ}$ (Thần kinh, $\\text{Thủy tinh thể}$)?",
+            a: ["$\text{Pyruvat}$ $\\text{Dehydrogenase}$", "Con đường $\\text{Polyol}$ (Aldose Reductase: $\\text{Glucose}$ $\\rightarrow$ $\\text{Sorbitol}$)", "$\text{Glycogen Synthase}$", "$\text{Pyruvat Kinase}$"],
+            c: 1,
+            exp: "Trong $\\text{ĐTĐ}$ (đường huyết cao), $\\text{Aldose Reductase}$ (có ở $\\text{Thủy tinh thể}$, $\\text{Thần kinh}$) hoạt động mạnh, chuyển $\\text{Glucose}$ thành $\\text{Sorbitol}$. $\\text{Sorbitol}$ $\\text{ứ đọng}$ gây $\\text{phù nề thẩm thấu}$.",
+            color: 2
+        },
+        {
+            q: "Tại sao $\\text{Galactosemia}$ ($\text{GALT}$ thiếu hụt) được xem là bệnh lý $\\text{cấp cứu}$ trong $\\text{nhi khoa}$ và phải $\\text{cai sữa}$ ngay lập tức?",
+            a: ["Vì $\\text{Galactose}$ gây $\\text{Táo bón}$", "Vì sự $\\text{tích tụ Galactose}$-1-$\text{P}$ gây $\\text{tổn thương Gan}, \text{Thận}, \text{Não}$ $\\text{nghiêm trọng}$ và $\\text{Hạ đường huyết}$ do $\\text{ức chế Gan}$", "Vì $\\text{Galactose}$ gây $\\text{Tăng áp lực}$ $\\text{nội sọ}$", "Vì $\\text{Galactose}$ ức chế $\\text{Hồng cầu}$"],
+            c: 1,
+            exp: "Sự $\\text{ứ đọng Galactose}$-1-$\text{P}$ là $\\text{độc tố mạnh}$, gây $\\text{suy Gan}$ cấp tính, $\\text{rối loạn chức năng Thận}$ và đặc biệt là $\\text{tổn thương Thần kinh}$ $\\text{không hồi phục}$ nếu không $\\text{cai Galactose}$ ($\text{Lactose}$) sớm.",
+            color: 2
+        },
+        {
+            q: "Bệnh nhân có $\\text{Lactate}$ máu tăng cao, $\\text{Lactate}$ / $\\text{Pyruvat}$ $\\text{tăng}$ và $\\text{Rối loạn thần kinh}$ nặng. Nguyên nhân có thể là do thiếu $\\text{Pyruvat Dehydrogenase}$ ($\text{PDH}$). Hậu quả sinh hóa trực tiếp của thiếu $\\text{PDH}$ là gì?",
+            a: ["$\text{Pyruvat}$ được chuyển hóa $\\text{hoàn toàn}$ thành $\\text{Acetyl CoA}$", "Sự $\\text{ngăn chặn Pyruvat}$ $\\rightarrow$ $\\text{Acetyl CoA}$ làm $\\text{ứ đọng Pyruvat}$ và chuyển thành $\\text{Lactate}$ $\\text{quá mức}$", "Tăng $\\text{Tân tạo đường}$", "Giảm $\\text{Glycogen}$ dự trữ"],
+            c: 1,
+            exp: "Thiếu $\\text{PDH}$ $\\text{ngăn cản}$ $\\text{Pyruvat}$ đi vào $\\text{ty thể}$ để $\\text{sản xuất năng lượng}$. $\\text{Pyruvat}$ bị $\\text{ứ đọng}$ và chuyển thành $\\text{Lactate}$ (tăng tỷ lệ $\\text{Lactate}/\text{Pyruvat}$), gây $\\text{Nhiễm acid Lactic}$ nặng, đặc biệt ảnh hưởng $\\text{Não}$ (cơ quan tiêu thụ $\\text{Glucose}$ chính).",
+            color: 2
+        },
+        {
+            q: "Bệnh nhân $\\text{ngộ độc Arsenic}$ có $\\text{Lactic Acidosis}$. Arsenic gây độc cho $\\text{Glycolysis}$ bằng cách nào?",
+            a: ["Phá hủy $\\text{Màng tế bào}$", "Ức chế $\\text{Hexokinase}$", "Ức chế $\\text{Glyceraldehyde}-3-\text{phosphat Dehydrogenase}$ ($\text{GAPDH}$), $\\text{ngăn cản}$ bước tạo $\\text{NADH}$ và $\\text{chất giàu năng lượng}$", "Hoạt hóa $\\text{G}6\text{Pase}$"],
+            c: 2,
+            exp: "Arsenic $\\text{cạnh tranh}$ với $\\text{Phosphat}$ trong phản ứng $\\text{oxy hóa Glyceraldehyde}-3-\text{phosphat}$ ($\text{GAPDH}$), $\\text{ngăn chặn}$ sự tạo $\\text{NADH}$ và $\\text{ATP}$ (bước $\\text{phosphoryl hóa ở mức cơ chất}$), làm $\\text{giảm ATP}$ và $\\text{tăng Pyruvat}$ $\\rightarrow$ $\\text{Lactate}$.",
+            color: 2
+        },
+        // --- VITAMIN & PPP (10 câu) ---
+        {
+            q: "Bệnh nhân bị $\\text{Thiếu Vitamin B}1$ ($\text{Thiamin}$) có $\\text{Pyruvat}$ và $\\text{Alpha}$-$\text{Ketoglutarat}$ $\\text{tăng}$ trong máu. Cơ chế gây $\\text{rối loạn thần kinh}$ ($\text{Beri}$-$\text{beri}$/$\text{Wernicke}$) là gì?",
+            a: ["$\\text{Thiamin}$ là chất trung gian cho $\\text{Lysosomal alpha-Glucosidase}$", "$\\text{Thiamin}$ ($\text{TPP}$) là $\\text{co}$-$\text{enzym}$ của $\\text{PDH}$ và $\\text{Alpha}$-$\text{Ketoglutarat Dehydrogenase}$, $\\text{ngăn chặn}$ $\\text{tạo Acetyl CoA}$ và $\\text{năng lượng}$", "$\\text{Thiamin}$ ức chế $\\text{PFK}-1$", "$\\text{Thiamin}$ cần cho $\\text{tổng hợp DNA}$"],
+            c: 1,
+            exp: "$\\text{TPP}$ là $\\text{co}$-$\text{enzym}$ quan trọng cho hai $\\text{phức hợp Dehydrogenase}$ tạo $\\text{năng lượng}$. Thiếu $\\text{TPP}$ làm $\\text{ức chế}$ hai $\\text{enzym}$ này, gây $\\text{thiếu năng lượng}$ trầm trọng cho $\\text{Não}$ và $\\text{Tim}$.",
+            color: 2
+        },
+        {
+            q: "Tại sao bệnh nhân $\\text{Thiếu G}6\text{PD}$ ($\text{Glucose}-6-\text{phosphat Dehydrogenase}$) lại dễ bị $\\text{Tan máu}$ khi dùng thuốc $\\text{Primaquine}$ (một chất $\\text{oxy hóa}$)?",
+            a: ["$\\text{Primaquine}$ ức chế $\\text{Hexokinase}$", "Thiếu $\\text{G}6\text{PD}$ làm $\\text{giảm sản xuất NADPH}$, $\\text{NADPH}$ cần để duy trì $\\text{Glutathion}$ $\\text{khử}$ ($\text{GSH}$) $\\text{bảo vệ}$ $\\text{Hồng cầu}$ khỏi $\\text{Oxy hóa}$", "$\\text{Hồng cầu}$ không thể $\\text{thoái hóa Glycogen}$", "Thiếu $\\text{G}6\text{PD}$ làm $\\text{tăng Fructose}$"],
+            c: 1,
+            exp: "$\\text{G}6\text{PD}$ là $\\text{enzym}$ đầu tiên của con đường $\\text{Pentose Phosphat}$, tạo $\\text{NADPH}$. $\\text{NADPH}$ là $\\text{lá chắn}$ $\\text{chống Oxy hóa}$ $\\text{chủ yếu}$ của $\\text{Hồng cầu}$. Khi thiếu, $\\text{thuốc oxy hóa}$ phá hủy $\\text{Hồng cầu}$ (Tan $\\text{máu}$).",
+            color: 2
+        },
+        {
+            q: "Một bệnh nhân nghiện $\\text{rượu}$ nặng, $\\text{suy dinh dưỡng}$ có thể bị $\\text{Hạ đường huyết}$ khi uống $\\text{rượu}$. Cơ chế sinh hóa liên quan đến $\\text{chuyển hóa Glucid}$ là gì?",
+            a: ["$\\text{Ethanol}$ làm tăng $\\text{Acetyl CoA}$", "Sự $\\text{oxy hóa Ethanol}$ tạo ra một lượng $\\text{NADH}$ $\\text{quá lớn}$ trong gan, $\\text{làm giảm NAD}^{+}$, $\\text{ức chế Gluconeogenesis}$ (cần $\\text{NAD}^{+}$)", "Rượu ức chế $\\text{Glycogen Phosphorylase}$", "Rượu hoạt hóa $\\text{Insulin}$"],
+            c: 1,
+            exp: "$\\text{Oxy hóa Ethanol}$ $\\rightarrow$ $\\text{Acetaldehyd}$ $\\rightarrow$ $\\text{Acetate}$ $\\text{tiêu thụ}$ $\\text{NAD}^{+}$ $\\text{và tạo ra NADH}$. $\\text{NADH}$ dư thừa làm thay đổi tỷ lệ $\\text{NAD}^{+}/\text{NADH}$, $\\text{ngăn chặn}$ các bước $\\text{quan trọng}$ của $\\text{Tân tạo đường}$ (Pyruvat $\\rightarrow$ $\\text{Lactate}$, $\\text{OAA}$ $\\rightarrow$ $\\text{Malate}$), dẫn đến $\\text{Hạ đường huyết}$.",
+            color: 2
+        },
+        {
+            q: "Trong các tế bào $\\text{ung thư}$ phát triển nhanh, $\\text{Đường phân}$ diễn ra với $\\text{tốc độ rất cao}$ ($\text{Hiệu ứng Warburg}$). Vai trò sinh hóa chủ yếu của $\\text{tăng Glycolysis}$ $\\text{trong ung thư}$ là gì?",
+            a: ["Sản xuất $\\text{ATP}$ tối đa", "Cung cấp $\\text{chất chuyển hóa trung gian}$ ($\text{Ribose}-5-\text{P}$ từ $\\text{PPP}$) và $\\text{NADPH}$ cho $\\text{tổng hợp Acid béo}/\text{Nucleotid}$ ($\text{phân bào}$)", "Tạo $\\text{Glycogen}$ dự trữ", "Tăng $\\text{F}2,6\text{BP}$"],
+            c: 1,
+            exp: "Mục đích chính của $\\text{tăng Glycolysis}$ không phải là $\\text{ATP}$ (vì $\\text{hiệu suất}$ $\\text{thấp}$), mà là để tạo ra $\\text{chất trung gian}$ cho các $\\text{con đường tổng hợp}$ ($\text{PPP}$, $\\text{Acid amin}$ $\text{không thiết yếu}$), $\\text{hỗ trợ sự phát triển}$ $\\text{nhanh chóng}$ của $\\text{tế bào ung thư}$ (anabolism).",
+            color: 2
+        },
+        {
+            q: "Tại sao $\\text{Niacin}$ ($\text{Vitamin B}3$) $\\text{thiếu hụt}$ có thể gây $\\text{rối loạn nặng}$ cho $\\text{chuyển hóa Glucid}$?",
+            a: ["Niacin là $\\text{co}-$$enzym$ của $\\text{G}6\text{PD}$", "Niacin là tiền chất của $\\text{NAD}^{+}$ và $\\text{NADP}^{+}$, là $\\text{co}-$$enzym$ $\\text{bắt buộc}$ cho $\\text{Glyceraldehyde}-3-\text{phosphat Dehydrogenase}$ và $\\text{PPP}$", "Niacin là chất $\\text{hoạt hóa Allosteric}$ của $\\text{PFK}-1$", "Niacin $\\text{kích thích Glycogenesis}$"],
+            c: 1,
+            exp: "Niacin là tiền chất để tổng hợp $\\text{NAD}^{+}$ và $\\text{NADP}^{+}$. $\\text{NAD}^{+}$ cần cho $\\text{Đường phân}$ ($\text{GAPDH}$) và $\\text{Krebs}$, $\\text{NADP}^{+}$ cần cho $\\text{PPP}$ ($\text{G}6\text{PD}$). Thiếu $\\text{Niacin}$ làm $\\text{suy giảm}$ năng lượng và $\\text{bảo vệ Oxy hóa}$ $\\text{trầm trọng}$.",
+            color: 2
+        },
+        {
+            q: "Chất nào được xem là $\\text{chất điều hòa}$ $\\text{chủ chốt}$ giữa $\\text{chu trình Krebs}$ và $\\text{Tân tạo đường}$ ở gan, $\\text{chịu ảnh hưởng}$ trực tiếp bởi $\\text{Acetyl CoA}$?",
+            a: ["$\\text{Fructose}$ $\\text{Bisphosphatase}$", "$\\text{Pyruvat Carboxylase}$", "$\\text{PEP Carboxykinase}$", "$\\text{Glycogen Phosphorylase}$"],
+            c: 1,
+            exp: "$\\text{Pyruvat Carboxylase}$ (PC) là $\\text{enzym}$ khởi đầu $\\text{Tân tạo đường}$ (Pyruvat $\\rightarrow$ $\\text{OAA}$) và là $\\text{enzym}$ $\\text{anaplerotic}$ cho $\\text{Krebs}$. PC được $\\text{hoạt hóa}$ $\\text{mạnh mẽ}$ bởi $\\text{Acetyl CoA}$ (dấu hiệu năng lượng dư thừa $\\rightarrow$ cần tích trữ $\\text{Glucose}$ mới).",
+            color: 2
+        },
+        {
+            q: "Tại sao $\\text{Sốc giảm thể tích}$ hoặc $\\text{sốc nhiễm khuẩn}$ thường dẫn đến $\\text{Nhiễm acid Lactic}$ toàn thân?",
+            a: ["Tăng $\\text{Adrenalin}$ $\\text{ức chế}$ $\\text{PDH}$", "Giảm $\\text{tưới máu}$ $\\text{mô}$ ($\text{thiếu Oxy}$) buộc $\\text{mô}$ $\\text{chuyển}$ sang $\\text{Đường phân kỵ khí}$ $\\text{quá mức}$ ($\text{Pyruvat}$ $\\rightarrow$ $\\text{Lactate}$)", "Tăng $\\text{Glycogenolysis}$", "Tăng $\\text{Alanine}$ máu"],
+            c: 1,
+            exp: "Trong $\\text{Sốc}$, $\\text{tưới máu}$ $\\text{giảm}$ dẫn đến $\\text{thiếu Oxy}$ ở $\\text{mô}$. $\\text{Ty thể}$ $\\text{ngừng hoạt động}$, $\\text{tế bào}$ phải $\\text{sản xuất ATP}$ bằng $\\text{Đường phân kỵ khí}$, $\\text{tái tạo NAD}^{+}$ bằng cách chuyển $\\text{Pyruvat}$ thành $\\text{Lactate}$ $\\text{ồ ạt}$.",
+            color: 2
+        },
+        {
+            q: "Trong $\\text{chuyển hóa Glucid}$, $\\text{Sắt}$ ($\text{Fe}$) $\\text{bị tích tụ}$ $\\text{quá mức}$ ($\text{Bệnh Hemochromatosis}$) $\\text{có thể}$ làm $\\text{tăng}$ $\\text{sản xuất các gốc tự do}$. $\\text{Hậu quả}$ $\\text{trực tiếp}$ đối với $\\text{tế bào}$ là gì?",
+            a: ["Hoạt hóa $\\text{Glycogen Synthase}$", "Tiêu thụ $\\text{NADPH}$ $\\text{quá mức}$ trong $\\text{cơ chế}$ $\\text{chống Oxy hóa}$ (Glutathion reductase) $\\text{và làm suy giảm}$ $\\text{PPP}$", "Ức chế $\\text{Glucagon}$", "Tăng $\\text{F}2,6\text{BP}$"],
+            c: 1,
+            exp: "Các $\\text{gốc tự do}$ $\\text{tăng}$ $\\text{quá mức}$ do $\\text{Sắt}$ ($\text{Phản ứng Fenton}$) $\\text{sẽ làm}$ $\\text{cơ chế}$ $\\text{bảo vệ}$ ($\text{Glutathion}$ $\\text{khử}$) $\\text{hoạt động}$ $\\text{quá tải}$, $\\text{tiêu thụ}$ $\\text{hết}$ $\\text{NADPH}$ $\\text{từ PPP}$, $\\text{gây}$ $\\text{tổn thương}$ $\\text{tế bào}$ $\\text{do Oxy hóa}$.",
+            color: 2
+        },
+        {
+            q: "Chất $\\text{Dinitrophenol}$ ($\text{DNP}$) $\\text{là}$ chất $\\text{tách rời}$ ($\text{uncoupler}$) $\\text{của chuỗi hô hấp}$. $\\text{Nếu một}$ $\\text{người lạm}$ $\\text{dụng DNP}$ để $\\text{giảm cân}$, $\\text{chuyển hóa Glucid}$ $\\text{sẽ thay}$ $\\text{đổi}$ $\\text{như thế}$ $\\text{nào}$?",
+            a: ["Giảm $\\text{Oxy}$ $\\text{tiêu thụ}$", "Tăng $\\text{tốc độ}$ $\\text{Đường phân}$ và $\\text{Oxy hóa Glucose}$ để $\\text{cố gắng}$ $\\text{tạo}$ $\\text{ATP}$ $\\text{đáp ứng}$ $\\text{nhu cầu}$ $\\text{năng lượng}$", "Tăng $\\text{Glycogenesis}$", "Giảm $\\text{nhiệt độ}$ $\\text{cơ thể}$"],
+            c: 1,
+            exp: "$\\text{DNP}$ $\\text{phá vỡ}$ $\\text{gradient proton}$, $\\text{ngăn}$ $\\text{tổng hợp ATP}$ ($\text{Oxy hóa}$ $\\text{Phosphoryl hóa}$). $\\text{Tế bào}$ $\\text{phải}$ $\\text{tăng}$ $\\text{tốc độ}$ $\\text{thoái hóa Glucose}$ ($\text{Đường phân}$) $\\text{và tiêu thụ Oxy}$ $\\text{để bù}$ $\\text{đắp}$ $\\text{lượng ATP}$ $\\text{thiếu hụt}$ ($\text{nhưng}$ $\\text{chủ yếu}$ $\\text{tạo nhiệt}$).",
+            color: 2
+        },
+        {
+            q: "Bệnh nhân bị $\\text{hội chứng Raynaud}$ $\\text{nặng}$ được điều trị bằng thuốc $\\text{ức chế Alpha}$ $\\text{Glucosidase}$ ($\text{Acarbose}$). $\\text{Tác dụng}$ $\\text{của Acarbose}$ $\\text{lên Glucid}$ $\\text{là gì}$?",
+            a: ["Tăng $\\text{tái hấp thu}$ $\\text{Glucose}$", "Ức chế $\\text{Alpha}$-$\text{Amylase}$ $\\text{và Disaccharidase}$ ở $\\text{ruột}$, $\\text{làm chậm}$ $\\text{tiêu hóa}$ $\\text{và hấp thu}$ $\\text{tinh bột}$", "Ức chế $\\text{G}6\text{Pase}$", "Tăng $\\text{Insulin}$"],
+            c: 1,
+            exp: "$\\text{Acarbose}$ được $\\text{dùng}$ trong $\\text{ĐTĐ}$ $\\text{type}$ 2 để $\\text{giảm}$ $\\text{Glucose}$ $\\text{hậu}$ $\\text{prandial}$ ($\text{sau ăn}$). $\\text{Nó hoạt}$ $\\text{động}$ bằng $\\text{cách}$ $\\text{làm}$ $\\text{giảm}$ $\\text{tốc độ}$ $\\text{giải phóng}$ $\\text{Glucose}$ $\\text{từ thức}$ $\\text{ăn}$ $\\text{Glucid}$ $\\text{ở ruột}$.",
+            color: 2
+        },
+        // --- CHUYỂN HÓA & LÂM SÀNG (20 câu) ---
+        {
+            q: "Trong trạng thái $\\text{Đói}$ $\\text{kéo dài}$ ($\text{> 48 giờ}$), $\\text{cơ chất}$ $\\text{chính}$ $\\text{được sử dụng}$ $\\text{cho Tân}$ $\\text{tạo đường}$ $\\text{từ Gan}$ $\\text{là gì}$?",
+            a: ["$\\text{Acetyl CoA}$", "$\\text{Acid béo}$", "$\\text{Acid amin}$ $\\text{sinh đường}$ $\\text{và Lactate}$/$\text{Glycerol}$ $\\text{từ mô}$ $\\text{ngoại vi}$", "$\\text{Fructose}$"],
+            c: 2,
+            exp: "Sau khi $\\text{Glycogen}$ $\\text{cạn kiệt}$, $\\text{gan}$ $\\text{sử dụng}$ $\\text{Acid amin}$ ($\text{từ thoái}$ $\\text{hóa cơ}$) $\\text{và Lactate}$/$\text{Glycerol}$ $\\text{làm}$ $\\text{nguồn}$ $\\text{Glucose}$ $\\text{duy}$ $\\text{trì}$ $\\text{đường máu}$ $\\text{cho}$ $\\text{Não}$/$\text{Hồng cầu}$.",
+            color: 2
+        },
+        {
+            q: "Tại sao $\\text{Glycerol}$ ($\text{từ thoái}$ $\\text{hóa Lipid}$) $\\text{có thể}$ $\\text{được sử dụng}$ $\\text{để Tân}$ $\\text{tạo đường}$ $\\text{ở Gan}$, $\\text{trong khi}$ $\\text{Acid béo}$ $\\text{không thể}$?",
+            a: ["$\text{Glycerol}$ $\\text{chuyển hóa}$ $\\text{trực tiếp}$ thành $\\text{Glyceraldehyde}-3-\text{P}$ ($\text{chất trung}$ $\\text{gian}$ $\\text{của Tân}$ $\\text{tạo đường}$)", "$\text{Glycerol}$ $\\text{tạo}$ $\\text{ra Acetyl CoA}$", "$\text{Acid béo}$ $\\text{tạo}$ $\\text{ra Fructose}$", "$\text{Glycerol}$ $\\text{hoạt hóa}$ $\\text{Insulin}$"],
+            c: 0,
+            exp: "$\\text{Glycerol}$ $\\text{được phosphoryl}$ $\\text{hóa}$ thành $\\text{Glycerol}-3-\text{P}$ $\\rightarrow$ $\\text{Dihydroxyacetone}$ $\\text{P}$ ($\text{DHA}-$\text{P}$)$, $\\text{một}$ $\\text{sản phẩm}$ $\\text{trung gian}$ $\\text{của Gluconeogenesis}$ $\\text{và Glycolysis}$.",
+            color: 2
+        },
+        {
+            q: "Sự $\\text{tăng Citrate}$ $\\text{ở bào}$ $\\text{tương}$ tế bào $\\text{Gan}$ trong $\\text{trạng thái}$ $\\text{dư thừa Glucose}$ $\\text{có}$ $\\text{ý nghĩa}$ $\\text{điều hòa}$ $\\text{gì}$?",
+            a: ["Ức chế $\\text{Acetyl CoA Carboxylase}$ ($\text{ACC}$)", "$\\text{Hoạt hóa}$ $\\text{Allosteric}$ $\\text{của PFK}-1$ ($\\text{Đường phân}$)", "Ức chế $\\text{Allosteric}$ $\\text{của PFK}-1$ ($\text{Đường phân}$) $\\text{và là tín}$ $\\text{hiệu}$ $\\text{cho sự}$ $\\text{tổng hợp Acid}$ $\\text{béo}$", "Kích thích $\\text{Tân tạo đường}$"],
+            c: 2,
+            exp: "$\\text{Citrate}$ $\\text{di chuyển}$ $\\text{từ Ty thể}$ $\\text{ra Bào}$ $\\text{tương}$ $\\text{khi}$ $\\text{năng lượng}$ $\\text{dư thừa}$. $\\text{Ở Bào}$ $\\text{tương}$, $\\text{Citrate}$ $\\text{ức chế}$ $\\text{PFK}-1$ $\\text{(ngăn đường}$ $\\text{phân}$ $\\text{thêm}$), $\\text{đồng thời}$ $\\text{kích hoạt}$ $\\text{ACC}$ $\\text{để chuyển}$ $\\text{Acetyl CoA}$ $\\text{thành}$ $\\text{Acid béo}$.",
+            color: 2
+        },
+        {
+            q: "Phản ứng $\\text{Glucuronic Acid}$ $\\text{tăng}$ $\\text{lên}$ $\\text{trong Gan}$ $\\text{có}$ $\\text{ý nghĩa}$ $\\text{lâm sàng}$ $\\text{gì}$?",
+            a: ["Tăng $\\text{sản xuất Thể}$ $\\text{Ketone}$", "Giảm $\\text{độc tính}$ $\\text{của $\\text{Bilirubin}$ $\\text{và các chất}$ $\\text{độc}$ $\\text{khác}$ $\\text{qua phản}$ $\\text{ứng}$ $\\text{liên hợp}$ ($\text{Conjugation}$)", "Tăng $\\text{hấp thu Glucose}$", "Ức chế $\\text{Glycogenolysis}$"],
+            c: 1,
+            exp: "$\\text{Glucuronic Acid}$ $\\text{là}$ $\\text{cơ chất}$ $\\text{cho sự}$ $\\text{liên hợp}$ $\\text{các}$ $\\text{chất}$ ($\text{như}$ $\\text{Bilirubin}$ $\\text{gián tiếp}$, $\\text{thuốc}$) $\\text{làm}$ $\\text{tăng}$ $\\text{tính tan}$ $\\text{trong nước}$ $\\text{để dễ}$ $\\text{đào thải}$ $\\text{qua}$ $\\text{Thận}$/$\text{Mật}$.",
+            color: 2
+        },
+        {
+            q: "Tại sao $\\text{lượng ATP}$ $\\text{cao}$ $\\text{lại ức chế}$ $\\text{PFK}-1$ ($\text{Phosphofructokinase}-1$)?",
+            a: ["$\text{ATP}$ $\\text{là}$ $\\text{đồng chất}$ $\\text{chủ yếu}$", "$\text{ATP}$ $\\text{là}$ $\\text{chất}$ $\\text{ức chế}$ $\\text{Allosteric}$ $\\text{quan}$ $\\text{trọng}$ $\\text{của PFK}-1$, $\\text{báo hiệu}$ $\\text{tế bào}$ $\\text{đang}$ $\\text{giàu}$ $\\text{năng lượng}$ $\\rightarrow$ $\\text{ngừng}$ $\\text{thoái}$ $\\text{hóa Glucose}$", "$\text{ATP}$ $\\text{hoạt}$ $\\text{hóa G}6\text{PD}$", "$\text{ATP}$ $\\text{làm}$ $\\text{tăng}$ $\\text{pH}$"],
+            c: 1,
+            exp: "$\\text{PFK}-1$ $\\text{là}$ $\\text{điểm điều}$ $\\text{hòa}$ $\\text{chủ yếu}$ $\\text{của Đường}$ $\\text{phân}$. $\\text{Khi ATP}$ $\\text{cao}$, $\\text{tế bào}$ $\\text{không}$ $\\text{cần}$ $\\text{năng lượng}$, $\\text{ATP}$ $\\text{gắn}$ $\\text{vào vị}$ $\\text{trí điều}$ $\\text{hòa}$ $\\text{làm}$ $\\text{giảm}$ $\\text{ái}$ $\\text{lực}$ $\\text{của PFK}-1$ $\\text{với}$ $\\text{Fructose}-6-\text{P}$ $\\text{(ức chế}$ $\\text{đường phân}$ $\\text{dị lập}$ $\\text{thể}$).",
+            color: 2
+        },
+        {
+            q: "Trong $\\text{Chu trình Alanine}$, $\\text{Alanine}$ $\\text{được giải}$ $\\text{phóng}$ $\\text{từ cơ}$ $\\text{có vai}$ $\\text{trò}$ $\\text{gì}$ $\\text{đối}$ $\\text{với Gan}$ $\\text{khi nhịn}$ $\\text{đói}$?",
+            a: ["Là $\\text{chất}$ $\\text{độc}$ $\\text{cho Gan}$", "$\\text{Cung cấp}$ $\\text{Pyruvat}$ $\\text{sau}$ $\\text{khi khử}$ $\\text{Amin}$ $\\text{để Gan}$ $\\text{thực hiện}$ $\\text{Tân tạo đường}$", "Hoạt hóa $\\text{Glycogen Phosphorylase}$", "Tăng $\\text{Fructose}$"],
+            c: 1,
+            exp: "$\\text{Alanine}$ $\\text{vận}$ $\\text{chuyển}$ $\\text{Nitơ}$ $\\text{và Carbon}$ ($\text{dưới}$ $\\text{dạng Pyruvat}$) $\\text{từ cơ}$ $\\text{về Gan}$. $\\text{Gan}$ $\\text{sử dụng}$ $\\text{Pyruvat}$ $\\text{tạo}$ $\\text{Glucose}$ $\\text{mới}$ ($\text{Gluconeogenesis}$), $\\text{Glucose}$ $\\text{quay lại}$ $\\text{cơ}$.",
+            color: 2
+        },
+        {
+            q: "Tại sao $\\text{Fructose}$ $\\text{được cho}$ $\\text{là}$ $\\text{có liên}$ $\\text{quan}$ $\\text{đến}$ $\\text{tăng}$ $\\text{nguy cơ}$ $\\text{Gan}$ $\\text{nhiễm mỡ}$ $\\text{không}$ $\\text{do rượu}$ ($\text{NAFLD}$)?",
+            a: ["Fructose $\\text{không}$ $\\text{được Gan}$ $\\text{chuyển hóa}$", "Sản phẩm $\\text{chuyển hóa}$ $\\text{của Fructose}$ ($\text{F}1\text{P}$ $\\rightarrow$ $\\text{Triose}$) $\\text{bỏ qua}$ $\\text{bước điều}$ $\\text{hòa PFK}-1$ $\\text{và trực}$ $\\text{tiếp}$ $\\text{đi}$ $\\text{vào}$ $\\text{con đường}$ $\\text{tổng hợp Lipid}$ ($\text{DNL}$)", "Fructose $\\text{làm tăng}$ $\\text{Insulin}$ $\\text{máu}$", "Fructose $\\text{chuyển}$ $\\text{thành Glycerol}$ $\\text{tại ruột}$"],
+            c: 1,
+            exp: "$\\text{Fructose}$ $\\text{tạo}$ $\\text{ra Triose}$ $\\text{tốc độ}$ $\\text{rất}$ $\\text{nhanh}$, $\\text{tạo}$ $\\text{lượng lớn}$ $\\text{Acetyl CoA}$ $\\text{trong}$ $\\text{Gan}$ $\\text{để}$ $\\text{tổng hợp}$ $\\text{Acid béo}$ $\\text{và VLDL}$, $\\text{dẫn}$ $\\text{đến}$ $\\text{Gan}$ $\\text{nhiễm mỡ}$.",
+            color: 2
+        },
+        {
+            q: "Khi $\\text{một người}$ $\\text{bị Sốc}$, $\\text{chỉ số}$ $\\text{ATP}/\text{ADP}$ $\\text{giảm}$ $\\text{đáng}$ $\\text{kể}$. $\\text{Sự thay}$ $\\text{đổi}$ $\\text{này}$ $\\text{có}$ $\\text{tác dụng}$ $\\text{điều}$ $\\text{hòa}$ $\\text{gì}$ $\\text{lên}$ $\\text{Đường phân}$?",
+            a: ["$\text{Tăng}$ $\\text{tổng hợp}$ $\\text{Glycogen}$", "$\text{Tăng}$ $\\text{Phosphorylation}$ $\\text{của Glycogen}$ $\\text{Synthase}$", "Tỷ $\\text{lệ ATP}/\text{ADP}$ $\\text{thấp}$ $\\text{sẽ}$ $\\text{hoạt}$ $\\text{hóa}$ $\\text{PFK}-1$ $\\text{và Pyruvat}$ $\\text{Kinase}$ $\\text{để}$ $\\text{tăng}$ $\\text{tạo}$ $\\text{ATP}$ $\\text{cấp}$ $\\text{tính}$", "Ức chế $\\text{G}6\text{PD}$"],
+            c: 2,
+            exp: "$\\text{ADP}$ $\\text{là}$ $\\text{chất hoạt}$ $\\text{hóa}$ $\\text{Allosteric}$ $\\text{mạnh}$ $\\text{của PFK}-1$ $\\text{và Pyruvat}$ $\\text{Kinase}$. $\\text{Tỷ lệ}$ $\\text{ATP}/\text{ADP}$ $\\text{thấp}$ $\\text{cho}$ $\\text{thấy}$ $\\text{tế}$ $\\text{bào}$ $\\text{đang}$ $\\text{thiếu}$ $\\text{năng}$ $\\text{lượng}$, $\\text{kích thích}$ $\\text{tối}$ $\\text{đa}$ $\\text{Đường}$ $\\text{phân}$.",
+            color: 2
+        },
+        {
+            q: "Tại sao $\\text{Acetyl CoA}$ $\\text{được tạo}$ $\\text{ra từ}$ $\\text{thoái hóa}$ $\\text{Acid béo}$ $\\text{lại}$ $\\text{không}$ $\\text{thể}$ $\\text{làm cơ}$ $\\text{chất}$ $\\text{để Tân}$ $\\text{tạo đường}$ $\\text{ở người}$?",
+            a: ["Vì $\\text{phản ứng Pyruvat}$ $\\rightarrow$ $\\text{Acetyl CoA}$ $\\text{là}$ $\\text{không}$ $\\text{thuận}$ $\\text{nghịch}$", "Vì $\\text{Acetyl CoA}$ $\\text{chỉ}$ $\\text{dùng}$ $\\text{để tổng}$ $\\text{hợp Protein}$", "Vì $\\text{Acetyl CoA}$ $\\text{tăng}$ $\\text{Glucagon}$", "Vì $\\text{Acetyl CoA}$ $\\text{cần Glucose}$"],
+            c: 0,
+            exp: "$\\text{Phản ứng}$ $\\text{Pyruvat}$ $\\rightarrow$ $\\text{Acetyl CoA}$ ($\text{PDH}$) $\\text{là}$ $\\text{một}$ $\\text{chiều}$. $\\text{Do đó}$, $\\text{Acetyl CoA}$ $\\text{không}$ $\\text{thể}$ $\\text{quay}$ $\\text{ngược}$ $\\text{lại}$ $\\text{thành Pyruvat}$ $\\text{hoặc}$ $\\text{OAA}$ $\\text{(dạng}$ $\\text{trực}$ $\\text{tiếp}$ $\\text{cho Tân}$ $\\text{tạo đường}$), $\\text{ngăn cản}$ $\\text{Acid béo}$ $\\text{tạo}$ $\\text{Glucose}$.",
+            color: 2
+        },
+        {
+            q: "Phản ứng $\\text{Pyruvat}$ $\\rightarrow$ $\\text{Lactate}$ $\\text{xảy}$ $\\text{ra}$ $\\text{quá mức}$ $\\text{trong điều}$ $\\text{kiện}$ $\\text{thiếu}$ $\\text{Oxy}$. $\\text{Mục đích}$ $\\text{sinh}$ $\\text{hóa}$ $\\text{của}$ $\\text{phản ứng}$ $\\text{này}$ $\\text{là gì}$?",
+            a: ["Sản xuất $\\text{nhiều ATP}$", "Sản xuất $\\text{Glucose}$ $\\text{mới}$", "Tái $\\text{tạo NAD}^{+}$ $\\text{cần}$ $\\text{thiết}$ $\\text{cho sự}$ $\\text{tiếp diễn}$ $\\text{của}$ $\\text{Đường}$ $\\text{phân}$ $\\text{tạo}$ $\\text{ATP}$", "Tăng $\\text{F}1,6\text{BP}$"],
+            c: 2,
+            exp: "$\\text{Lactate Dehydrogenase}$ ($\text{LDH}$) $\\text{chuyển Pyruvat}$ $\\rightarrow$ $\\text{Lactate}$ $\\text{để}$ $\\text{đồng}$ $\\text{thời}$ $\\text{chuyển NADH}$ $\\rightarrow$ $\\text{NAD}^{+}$. $\\text{NAD}^{+}$ $\\text{được}$ $\\text{tái tạo}$ $\\text{là}$ $\\text{yếu}$ $\\text{tố}$ $\\text{bắt}$ $\\text{buộc}$ $\\text{để}$ $\\text{duy}$ $\\text{trì}$ $\\text{Đường phân}$ $\\text{kỵ}$ $\\text{khí}$.",
+            color: 2
+        },
+        {
+            q: "Tại sao $\\text{suy Gan}$ $\\text{nặng}$ $\\text{có thể}$ $\\text{gây}$ $\\text{Hạ đường}$ $\\text{huyết}$ $\\text{nguy}$ $\\text{hiểm}$ $\\text{đến}$ $\\text{tính mạng}$?",
+            a: ["Gan $\\text{tăng}$ $\\text{hấp thu}$ $\\text{Glucose}$", "Gan $\\text{mất}$ $\\text{khả năng}$ $\\text{thực}$ $\\text{hiện}$ $\\text{cả Glycogenolysis}$ $\\text{và Gluconeogenesis}$, $\\text{là}$ $\\text{nguồn}$ $\\text{cung cấp}$ $\\text{Glucose}$ $\\text{chính}$ $\\text{cho máu}$", "Tăng $\\text{thải Glucose}$ $\\text{qua Thận}$", "Tăng $\\text{G}6\text{PD}$"],
+            c: 1,
+            exp: "Gan $\\text{là}$ $\\text{trung tâm}$ $\\text{điều hòa}$ $\\text{Glucose}$ $\\text{máu}$. $\\text{Khi}$ $\\text{suy Gan}$ $\\text{nặng}$, $\\text{cả}$ $\\text{dự}$ $\\text{trữ Glycogen}$ $\\text{và}$ $\\text{khả năng}$ $\\text{tạo Glucose}$ $\\text{mới}$ $\\text{đều}$ $\\text{bị}$ $\\text{phá}$ $\\text{vỡ}$, $\\text{dẫn}$ $\\text{đến}$ $\\text{Hạ đường}$ $\\text{huyết}$ $\\text{không}$ $\\text{thể}$ $\\text{bù}$ $\\text{trừ}$.",
+            color: 2
+        },
+        {
+            q: "Một $\\text{khối}$ $\\text{u lành}$ $\\text{tuyến Thượng}$ $\\text{thận}$ $\\text{tăng}$ $\\text{tiết Adrenalin}$ ($\text{U tủy}$ $\\text{thượng}$ $\\text{thận}$). $\\text{Hậu quả}$ $\\text{trực}$ $\\text{tiếp}$ $\\text{lên Gan}$ $\\text{là gì}$?",
+            a: ["Ức chế $\\text{Glycogenolysis}$", "Hoạt $\\text{hóa}$ $\\text{Glycogen Phosphorylase}$ $\\text{và ức}$ $\\text{chế Glycogen}$ $\\text{Synthase}$ $\\text{qua}$ $\\text{con đường}$ $\\text{cAMP}$ $\\rightarrow$ $\\text{tăng Glucose}$ $\\text{máu}$", "Tăng $\\text{F}2,6\text{BP}$", "Giảm $\\text{Tân tạo đường}$"],
+            c: 1,
+            exp: "$\\text{Adrenalin}$ $\\text{là}$ $\\text{hormone}$ $\\text{đáp}$ $\\text{ứng stress}$ $\\text{và}$ $\\text{tăng}$ $\\text{đường}$ $\\text{huyết}$. $\\text{Nó}$ $\\text{hoạt}$ $\\text{hóa}$ $\\text{thoái}$ $\\text{hóa Glycogen}$ $\\text{và}$ $\\text{ngăn}$ $\\text{tổng hợp Glycogen}$ $\\text{ở Gan}$, $\\text{giúp}$ $\\text{tăng Glucose}$ $\\text{máu}$ $\\text{nhanh}$ $\\text{chóng}$.",
+            color: 2
+        },
+        {
+            q: "Tại $\\text{sao}$ $\\text{việc}$ $\\text{sản xuất}$ $\\text{Lactate}$ $\\text{là}$ $\\text{chìa}$ $\\text{khóa}$ $\\text{cho}$ $\\text{Cơ}$ $\\text{hoạt}$ $\\text{động}$ $\\text{trong}$ $\\text{điều}$ $\\text{kiện}$ $\\text{kỵ}$ $\\text{khí}$?",
+            a: ["Lactate $\\text{là}$ $\\text{nguồn}$ $\\text{năng}$ $\\text{lượng}$ $\\text{chính}$", "$\\text{Phản}$ $\\text{ứng}$ $\\text{tạo}$ $\\text{Lactate}$ $\\text{tái}$ $\\text{tạo}$ $\\text{NAD}^{+}$ $\\text{để}$ $\\text{Glyceraldehyde}-3-\text{phosphat Dehydrogenase}$ $\\text{duy}$ $\\text{trì}$ $\\text{Glycolysis}$", "Lactate $\\text{tăng}$ $\\text{hấp thu}$ $\\text{Oxy}$", "Lactate $\\text{tăng}$ $\\text{tổng}$ $\\text{hợp Protein}$"],
+            c: 1,
+            exp: "$\\text{Cơ}$ $\\text{cần}$ $\\text{tái}$ $\\text{tạo NAD}^{+}$ $\\text{để}$ $\\text{duy}$ $\\text{trì}$ $\\text{Glycolysis}$ $\\text{tạo}$ $\\text{ATP}$ $\\text{khi}$ $\\text{thiếu}$ $\\text{Oxy}$. $\\text{Phản ứng}$ $\\text{tạo}$ $\\text{Lactate}$ $\\text{là}$ $\\text{cách}$ $\\text{duy}$ $\\text{nhất}$ $\\text{ở}$ $\\text{cơ}$ $\\text{để}$ $\\text{làm}$ $\\text{điều}$ $\\text{này}$ $\\text{trong}$ $\\text{kỵ}$ $\\text{khí}$.",
+            color: 2
+        },
+        {
+            q: "Tại $\\text{sao}$ $\\text{tế}$ $\\text{bào}$ $\\text{não}$ $\\text{phải}$ $\\text{phụ}$ $\\text{thu}$ $\\text{chủ yếu}$ $\\text{vào}$ $\\text{Glucose}$ $\\text{trong}$ $\\text{trạng}$ $\\text{thái}$ $\\text{bình}$ $\\text{thường}$?",
+            a: ["$\text{Não}$ $\\text{chỉ}$ $\\text{có PFK}-1$", "Các $\\text{chất}$ $\\text{béo}$ $\\text{không}$ $\\text{qua}$ $\\text{được}$ $\\text{hàng}$ $\\text{rào}$ $\\text{máu}$ $\\text{não}$ $\\text{và Glucose}$ $\\text{là}$ $\\text{nguồn}$ $\\text{năng lượng}$ $\\text{chính}$ $\\text{ổn}$ $\\text{định}$", "Não $\\text{chỉ}$ $\\text{có}$ $\\text{Hexokinase}$", "Não $\\text{không}$ $\\text{có}$ $\\text{ty}$ $\\text{thể}$"],
+            c: 1,
+            exp: "$\\text{Acid}$ $\\text{béo}$ $\\text{chuỗi}$ $\\text{dài}$ $\\text{không}$ $\\text{thể}$ $\\text{qua}$ $\\text{hàng}$ $\\text{rào}$ $\\text{máu}$ $\\text{não}$. $\\text{Trong}$ $\\text{điều}$ $\\text{kiện}$ $\\text{đói}$ $\\text{kéo}$ $\\text{dài}$, $\\text{não}$ $\\text{có}$ $\\text{thể}$ $\\text{chuyển}$ $\\text{sang}$ $\\text{sử dụng}$ $\\text{Thể Ketone}$, $\\text{nhưng}$ $\\text{Glucose}$ $\\text{vẫn}$ $\\text{là}$ $\\text{nguồn}$ $\\text{chủ}$ $\\text{yếu}$ $\\text{và}$ $\\text{quan}$ $\\text{trọng}$ $\\text{nhất}$.",
+            color: 2
+        },
+        {
+            q: "Tại $\\text{sao}$ $\\text{Fluoride}$ $\\text{lại}$ $\\text{được}$ $\\text{sử dụng}$ $\\text{làm}$ $\\text{chất}$ $\\text{chống}$ $\\text{đông}$ $\\text{máu}$ ($\text{ví}$ $\\text{dụ}$ $\\text{trong}$ $\\text{xét}$ $\\text{nghiệm}$ $\\text{Glucose}$ $\\text{máu}$)?",
+            a: ["Fluoride $\\text{hoạt}$ $\\text{hóa Insulin}$", "Fluoride $\\text{ức}$ $\\text{chế}$ $\\text{Enolase}$ ($\text{một}$ $\\text{enzym}$ $\\text{quan}$ $\\text{trọng}$ $\\text{của}$ $\\text{Đường}$ $\\text{phân}$), $\\text{ngăn}$ $\\text{chặn}$ $\\text{sự}$ $\\text{tiêu}$ $\\text{thụ}$ $\\text{Glucose}$ $\\text{của}$ $\\text{Hồng}$ $\\text{cầu}$ $\\text{sau}$ $\\text{khi}$ $\\text{lấy}$ $\\text{máu}$", "Fluoride $\\text{tăng}$ $\\text{G}6\text{PD}$", "Fluoride $\\text{phân}$ $\\text{hủy Protein}$"],
+            c: 1,
+            exp: "$\\text{Sodium}$ $\\text{Fluoride}$ $\\text{là}$ $\\text{một}$ $\\text{chất}$ $\\text{ức}$ $\\text{chế}$ $\\text{mạnh}$ $\\text{enzym Enolase}$ $\\text{trong}$ $\\text{Glycolysis}$. $\\text{Nó}$ $\\text{được}$ $\\text{dùng}$ $\\text{để}$ $\\text{ổn}$ $\\text{định}$ $\\text{mẫu}$ $\\text{máu}$ $\\text{bằng}$ $\\text{cách}$ $\\text{ngăn}$ $\\text{chặn}$ $\\text{Hồng}$ $\\text{cầu}$ $\\text{tiếp}$ $\\text{tục}$ $\\text{tiêu}$ $\\text{thụ}$ $\\text{Glucose}$ ($\text{Glycolysis}$ $\\text{kỵ}$ $\\text{khí}$) $\\text{trước}$ $\\text{khi}$ $\\text{phân}$ $\\text{tích}$.",
+            color: 2
+        },
+        {
+            q: "Tại $\\text{sao}$ $\\text{tế}$ $\\text{bào}$ $\\text{Hồng}$ $\\text{cầu}$ $\\text{phải}$ $\\text{hoàn}$ $\\text{toàn}$ $\\text{phụ}$ $\\text{thu}$ $\\text{vào}$ $\\text{Đường}$ $\\text{phân}$ $\\text{kỵ}$ $\\text{khí}$ $\\text{để}$ $\\text{tạo}$ $\\text{ATP}$?",
+            a: ["$\text{Hồng}$ $\\text{cầu}$ $\\text{chỉ}$ $\\text{có}$ $\\text{PFK}-1$", "Hồng $\\text{cầu}$ $\\text{là}$ $\\text{tế}$ $\\text{bào}$ $\\text{không}$ $\\text{có}$ $\\text{Ty thể}$", "Hồng $\\text{cầu}$ $\\text{tăng}$ $\\text{tiết}$ $\\text{Glucagon}$", "Hồng $\\text{cầu}$ $\\text{thiếu}$ $\\text{G}6\text{PD}$"],
+            c: 1,
+            exp: "$\\text{Hồng}$ $\\text{cầu}$ $\\text{không}$ $\\text{có}$ $\\text{Ty}$ $\\text{thể}$ $\\text{nên}$ $\\text{không}$ $\\text{thể}$ $\\text{thực}$ $\\text{hiện}$ $\\text{Chu}$ $\\text{trình}$ $\\text{Krebs}$ $\\text{hoặc}$ $\\text{Oxy}$ $\\text{hóa}$ $\\text{Phosphoryl}$ $\\text{hóa}$, $\\text{buộc}$ $\\text{phải}$ $\\text{sử}$ $\\text{dụng}$ $\\text{Đường}$ $\\text{phân}$ $\\text{kỵ}$ $\\text{khí}$ ($\text{Pyruvat}$ $\\rightarrow$ $\\text{Lactate}$) $\\text{để}$ $\\text{tạo}$ $\\text{ATP}$.",
+            color: 2
+        },
+        {
+            q: "Chất $\\text{2},3-\text{Bisphosphoglycerat}$ ($\text{2},3-\text{BPG}$) $\\text{trong}$ $\\text{Hồng}$ $\\text{cầu}$ $\\text{được}$ $\\text{tạo}$ $\\text{ra từ}$ $\\text{con đường}$ $\\text{rẽ}$ $\\text{của}$ $\\text{Glycolysis}$ ($\text{Con đường Rapoport}-\text{Luebering}$). $\\text{Vai trò}$ $\\text{của 2},3-\text{BPG}$ $\\text{là}$ $\\text{gì}$?",
+            a: ["Là $\\text{chất}$ $\\text{hoạt}$ $\\text{hóa}$ $\\text{PFK}-1$", "Là $\\text{chất}$ $\\text{điều}$ $\\text{chỉnh}$ $\\text{Allosteric}$ $\\text{làm}$ $\\text{giảm}$ $\\text{ái}$ $\\text{lực}$ $\\text{của Hemoglobin}$ $\\text{với}$ $\\text{Oxy}$ ($\text{thúc}$ $\\text{đẩy}$ $\\text{nhả}$ $\\text{Oxy}$ $\\text{cho}$ $\\text{mô}$)", "Là $\\text{nguồn}$ $\\text{tạo}$ $\\text{Fructose}$", "Là $\\text{chất}$ $\\text{hoạt}$ $\\text{hóa}$ $\\text{G}6\text{PD}$"],
+            c: 1,
+            exp: "$\\text{2},3-\text{BPG}$ $\\text{gắn}$ $\\text{vào}$ $\\text{Hemoglobin}$, $\\text{làm}$ $\\text{giảm}$ $\\text{khả}$ $\\text{năng}$ $\\text{giữ}$ $\\text{Oxy}$ $\\text{của Hemoglobin}$. $\\text{Nó}$ $\\text{giúp}$ $\\text{đảm}$ $\\text{bảo}$ $\\text{Oxy}$ $\\text{được}$ $\\text{giải}$ $\\text{phóng}$ $\\text{hiệu}$ $\\text{quả}$ $\\text{đến}$ $\\text{các}$ $\\text{mô}$ $\\text{ngoại}$ $\\text{vi}$.",
+            color: 2
+        },
+        {
+            q: "Tại $\\text{sao}$ $\\text{việc}$ $\\text{hoạt}$ $\\text{hóa}$ $\\text{Pyruvat Carboxylase}$ ($\text{PC}$) $\\text{lại}$ $\\text{quan}$ $\\text{trọng}$ $\\text{để}$ $\\text{duy}$ $\\text{trì}$ $\\text{chu}$ $\\text{trình Krebs}$ $\\text{ở Gan}$ $\\text{khi}$ $\\text{đói}$ $\\text{và tăng}$ $\\text{Acetyl CoA}$ $\\text{do thoái}$ $\\text{hóa}$ $\\text{Acid béo}$?",
+            a: ["$\\text{PC}$ $\\text{hoạt}$ $\\text{hóa}$ $\\text{F}1,6\text{BPase}$", "$\\text{PC}$ $\\text{tái}$ $\\text{tạo}$ $\\text{Oxaloacetat}$ ($\text{OAA}$) $\\text{từ}$ $\\text{Pyruvat}$, $\\text{OAA}$ $\\text{kết}$ $\\text{hợp}$ $\\text{với Acetyl CoA}$ $\\text{để}$ $\\text{vào}$ $\\text{Krebs}$", "$\\text{PC}$ $\\text{tạo}$ $\\text{ATP}$", "$\\text{PC}$ $\\text{tạo}$ $\\text{Lactate}$"],
+            c: 1,
+            exp: "$\\text{OAA}$ $\\text{là}$ $\\text{chất}$ $\\text{ban}$ $\\text{đầu}$ $\\text{của Chu}$ $\\text{trình}$ $\\text{Krebs}$. $\\text{PC}$ $\\text{hoạt}$ $\\text{động}$ $\\text{để}$ $\\text{bổ sung}$ $\\text{OAA}$ ($\text{phản}$ $\\text{ứng Anaplerotic}$) $\\text{đã}$ $\\text{bị}$ $\\text{rút}$ $\\text{ra}$ $\\text{để Tân}$ $\\text{tạo}$ $\\text{đường}$.",
+            color: 2
+        },
+        {
+            q: "Tại $\\text{sao}$ $\\text{thiếu}$ $\\text{enzyme}$ $\\text{Fructokinase}$ ($\text{Fructosuria}$ $\\text{thiết yếu}$) $\\text{lại}$ $\\text{là}$ $\\text{một}$ $\\text{bệnh}$ $\\text{lý}$ $\\text{lành}$ $\\text{tính}$, $\\text{khác}$ $\\text{với}$ $\\text{thiếu Aldolase}$ $\\text{B}$ ($\text{HFI}$ $\\text{nguy}$ $\\text{hiểm}$)?",
+            a: ["$\text{Fructokinase}$ $\\text{chỉ}$ $\\text{có}$ $\\text{ở}$ $\\text{thận}$", "Khi $\\text{thiếu Fructokinase}$, $\\text{Fructose}$ $\\text{được}$ $\\text{thải}$ $\\text{ra}$ $\\text{ngoài}$ $\\text{hoặc}$ $\\text{được}$ $\\text{sử}$ $\\text{dụng}$ $\\text{bởi Hexokinase}$ $\\text{và không}$ $\\text{có}$ $\\text{sản}$ $\\text{phẩm}$ $\\text{độc}$ $\\text{ứ}$ $\\text{đọng}$", "$\text{Fructose}$ $\\text{là}$ $\\text{chất}$ $\\text{chống}$ $\\text{Oxy}$ $\\text{hóa}$", "Fructosuria $\\text{tăng}$ $\\text{ATP}$"],
+            c: 1,
+            exp: "Thiếu $\\text{Fructokinase}$ $\\text{làm Fructose}$ $\\text{máu}$ $\\text{tăng}$ $\\text{và thải}$ $\\text{ra}$ $\\text{nước}$ $\\text{tiểu}$. $\\text{Không}$ $\\text{có}$ $\\text{sự}$ $\\text{tích}$ $\\text{tụ}$ $\\text{của Fructose}-1-\text{P}$ $\\text{(độc)}$ $\\text{nên}$ $\\text{bệnh}$ $\\text{lành}$ $\\text{tính}$.",
+            color: 2
+        },
+        {
+            q: "Khi $\\text{một}$ $\\text{người}$ $\\text{tiếp}$ $\\text{xúc}$ $\\text{với}$ $\\text{khí Carbon}$ $\\text{monoxide}$ ($\text{CO}$), $\\text{hậu}$ $\\text{quả}$ $\\text{là}$ $\\text{giảm}$ $\\text{tải}$ $\\text{Oxy}$ $\\text{cho}$ $\\text{mô}$. $\\text{Điều}$ $\\text{này}$ $\\text{ảnh}$ $\\text{hưởng}$ $\\text{đến}$ $\\text{chuyển hóa}$ $\\text{Glucid}$ $\\text{như}$ $\\text{thế}$ $\\text{nào}$?",
+            a: ["Tăng $\\text{hiệu}$ $\\text{suất}$ $\\text{ty}$ $\\text{thể}$", "$\\text{Chuyển}$ $\\text{tối}$ $\\text{đa}$ $\\text{Đường}$ $\\text{phân}$ $\\text{từ}$ $\\text{ái}$ $\\text{khí}$ $\\text{sang}$ $\\text{kỵ}$ $\\text{khí}$ ($\text{tăng}$ $\\text{Lactate}$ $\\text{máu}$)", "Giảm $\\text{Glycogenolysis}$", "Ức chế $\\text{Pyruvat Carboxylase}$"],
+            c: 1,
+            exp: "$\\text{CO}$ $\\text{gắn}$ $\\text{vào Hemoglobin}$ $\\text{mạnh}$ $\\text{hơn}$ $\\text{Oxy}$, $\\text{gây}$ $\\text{thiếu}$ $\\text{Oxy}$ $\\text{mô}$. $\\text{Tế}$ $\\text{bào}$ $\\text{buộc}$ $\\text{phải}$ $\\text{tăng}$ $\\text{Đường}$ $\\text{phân}$ $\\text{kỵ}$ $\\text{khí}$ $\\text{để}$ $\\text{sống}$ $\\text{sót}$, $\\text{gây}$ $\\text{nhiễm}$ $\\text{acid Lactate}$ $\\text{nặng}$.",
+            color: 2
+        },
+        {
+            q: "Tại $\\text{sao}$ $\\text{hội}$ $\\text{chứng}$ $\\text{rối}$ $\\text{loạn}$ $\\text{chuyển}$ $\\text{hóa}$ $\\text{bẩm}$ $\\text{sinh}$ $\\text{(như}$ $\\text{thiếu}$ $\\text{PDH}$ $\\text{hoặc}$ $\\text{PC}$) $\\text{thường}$ $\\text{có}$ $\\text{triệu}$ $\\text{chứng}$ $\\text{thần}$ $\\text{kinh}$ $\\text{nổi}$ $\\text{trội}$?",
+            a: ["Các $\\text{enzym}$ $\\text{này}$ $\\text{chỉ}$ $\\text{có}$ $\\text{ở}$ $\\text{Não}$", "Não $\\text{phụ}$ $\\text{thuộc}$ $\\text{lớn}$ $\\text{vào}$ $\\text{quá}$ $\\text{trình}$ $\\text{Oxy}$ $\\text{hóa}$ $\\text{Glucose}$ $\\text{tạo}$ $\\text{năng}$ $\\text{lượng}$, $\\text{nên}$ $\\text{rất}$ $\\text{nhạy}$ $\\text{cảm}$ $\\text{với}$ $\\text{sự}$ $\\text{gián}$ $\\text{đoạn}$", "Các $\\text{enzym}$ $\\text{này}$ $\\text{ức}$ $\\text{chế}$ $\\text{thần}$ $\\text{kinh}$", "Các $\\text{chất}$ $\\text{chuyển}$ $\\text{hóa}$ $\\text{ứ}$ $\\text{đọng}$ $\\text{tăng}$ $\\text{Glucose}$ $\\text{não}$"],
+            c: 1,
+            exp: "Não $\\text{tiêu}$ $\\text{thụ}$ $\\text{lượng lớn}$ $\\text{Glucose}$ $\\text{và}$ $\\text{chủ}$ $\\text{yếu}$ $\\text{bằng}$ $\\text{hô}$ $\\text{hấp}$ $\\text{ái}$ $\\text{khí}$ $\\text{qua}$ $\\text{Krebs}$. $\\text{Sự}$ $\\text{thiếu}$ $\\text{hụt}$ $\\text{enzym}$ $\\text{gây}$ $\\text{cản}$ $\\text{trở}$ $\\text{tạo}$ $\\text{năng}$ $\\text{lượng}$ $\\text{hoặc}$ $\\text{tích}$ $\\text{tụ}$ $\\text{chất}$ $\\text{độc}$ $\\text{ngay}$ $\\text{lập}$ $\\text{tức}$ $\\text{ảnh}$ $\\text{hưởng}$ $\\text{đến}$ $\\text{Não}$.",
+            color: 2
+        },
+        {
+            q: "Trong $\\text{Chu trình Cori}$, $\\text{Lactate}$ $\\text{được}$ $\\text{Gan}$ $\\text{sử}$ $\\text{dụng}$ $\\text{để}$ $\\text{tạo}$ $\\text{Glucose}$ $\\text{mới}$. $\\text{Lactate}$ $\\text{đi}$ $\\text{vào}$ $\\text{Gluconeogenesis}$ $\\text{bằng}$ $\\text{cách}$ $\\text{nào}$?",
+            a: ["Lactate $\\text{trực}$ $\\text{tiếp}$ $\\text{tạo}$ $\\text{PEP}$", "$\\text{Lactate}$ $\\text{chuyển}$ $\\text{thành}$ $\\text{Pyruvat}$ $\\text{nhờ}$ $\\text{LDH}$ ($\text{tiêu}$ $\\text{thụ NAD}^{+}$) $\\text{và Pyruvat}$ $\\text{đi}$ $\\text{vào}$ $\\text{PC}$ $\\text{để}$ $\\text{tạo}$ $\\text{OAA}$", "Lactate $\\text{chuyển}$ $\\text{thành}$ $\\text{G}6\text{P}$", "Lactate $\\text{hoạt}$ $\\text{hóa Glycogen}$ $\\text{Synthase}$"],
+            c: 1,
+            exp: "$\\text{Gan}$ $\\text{tiếp}$ $\\text{nhận}$ $\\text{Lactate}$ $\\text{từ}$ $\\text{máu}$, $\\text{sử}$ $\\text{dụng}$ $\\text{LDH}$ $\\text{để}$ $\\text{chuyển}$ $\\text{Lactate}$ $\\rightarrow$ $\\text{Pyruvat}$ ($\text{trong}$ $\\text{phản}$ $\\text{ứng}$ $\\text{nghịch}$), $\\text{sau}$ $\\text{đó}$ $\\text{Pyruvat}$ $\\text{là}$ $\\text{cơ}$ $\\text{chất}$ $\\text{cho}$ $\\text{Tân}$ $\\text{tạo}$ $\\text{đường}$.",
+            color: 2
+        },
+        {
+            q: "Tại $\\text{sao}$ $\\text{tiêm}$ $\\text{Insulin}$ $\\text{có}$ $\\text{thể}$ $\\text{làm}$ $\\text{giảm}$ $\\text{đáng}$ $\\text{kể}$ $\\text{thể}$ $\\text{Ketone}$ $\\text{máu}$ $\\text{ở bệnh}$ $\\text{nhân}$ $\\text{ĐTĐ}$ $\\text{type}$ $\\text{1}$?",
+            a: ["Insulin $\\text{làm}$ $\\text{tăng}$ $\\text{thoái}$ $\\text{hóa Lipid}$", "$\text{Insulin}$ $\\text{ức}$ $\\text{chế}$ $\\text{hormone}$ $\\text{nhạy}$ $\\text{cảm}$ $\\text{Lipase}$ ($\text{HSL}$) $\\text{và}$ $\\text{giảm}$ $\\text{Acid béo}$ $\\text{tự}$ $\\text{do}$ $\\rightarrow$ $\\text{giảm}$ $\\text{sản}$ $\\text{xuất Acetyl}$ $\\text{CoA}$ $\\rightarrow$ $\\text{giảm}$ $\\text{Ketogenesis}$", "Insulin $\\text{làm}$ $\\text{tăng}$ $\\text{Glucagon}$", "Insulin $\\text{hoạt}$ $\\text{hóa}$ $\\text{Glucokinase}$"],
+            c: 1,
+            exp: "$\\text{Ketoacidosis}$ $\\text{bắt}$ $\\text{nguồn}$ $\\text{từ}$ $\\text{thoái}$ $\\text{hóa}$ $\\text{Lipid}$ $\\text{quá}$ $\\text{mức}$. $\\text{Insulin}$ $\\text{là}$ $\\text{chất}$ $\\text{ức}$ $\\text{chế}$ $\\text{chính}$ $\\text{của HSL}$, $\\text{ngăn}$ $\\text{giải}$ $\\text{phóng}$ $\\text{Acid béo}$ $\\text{tự}$ $\\text{do}$ $\\text{làm}$ $\\text{nguyên}$ $\\text{liệu}$ $\\text{tạo}$ $\\text{Ketone}$.",
+            color: 2
+        },
+        {
+            q: "Enzym $\\text{PFK}-2/\text{FBPase}-2$ $\\text{có}$ $\\text{cơ}$ $\\text{chế}$ $\\text{hoạt}$ $\\text{động}$ $\\text{ngược}$ $\\text{chiều}$ $\\text{khi}$ $\\text{bị}$ $\\text{Phosphoryl}$ $\\text{hóa}$ ($\text{bởi}$ $\\text{PKA}$ $\\text{do Glucagon}$ $\\text{tăng}$). $\\text{Hậu quả}$ $\\text{là}$ $\\text{gì}$?",
+            a: ["Tăng $\\text{sản}$ $\\text{xuất Fructose}-2,6-\text{Bisphosphat}$", "Tăng $\\text{hoạt}$ $\\text{tính}$ $\\text{FBPase}-2$ $\\rightarrow$ $\\text{Giảm}$ $\\text{F}2,6\text{BP}$ $\\rightarrow$ $\\text{Ưu}$ $\\text{tiên}$ $\\text{Tân}$ $\\text{tạo}$ $\\text{đường}$", "Tăng $\\text{Glycogenesis}$", "Giảm $\\text{Lactate}$ $\\text{máu}$"],
+            c: 1,
+            exp: "Glucagon $\\text{kích}$ $\\text{hoạt}$ $\\text{PKA}$ $\\rightarrow$ $\\text{Phosphoryl}$ $\\text{hóa}$ $\\text{PFK}-2/\text{FBPase}-2$. $\\text{Dạng}$ $\\text{Phosphoryl}$ $\\text{hóa}$ $\\text{kích}$ $\\text{hoạt}$ $\\text{FBPase}-2$ ($\text{phân}$ $\\text{hủy F}2,6\text{BP}$) $\\text{và}$ $\\text{ức}$ $\\text{chế}$ $\\text{PFK}-2$, $\\text{làm}$ $\\text{giảm}$ $\\text{F}2,6\text{BP}$, $\\text{tăng}$ $\\text{Gluconeogenesis}$.",
+            color: 2
+        },
+        {
+            q: "Tại $\\text{sao}$ $\\text{phản}$ $\\text{ứng}$ $\\text{Pyruvat}$ $\\rightarrow$ $\\text{Oxaloacetat}$ ($\text{PC}$) $\\text{được}$ $\\text{coi}$ $\\text{là}$ $\\text{bước}$ $\\text{đầu}$ $\\text{tiên}$ $\\text{bắt}$ $\\text{buộc}$ $\\text{của}$ $\\text{Tân}$ $\\text{tạo}$ $\\text{đường}$ $\\text{từ Lactate}$ $\\text{và Alanine}$?",
+            a: ["Vì $\\text{nó}$ $\\text{tạo}$ $\\text{ra ATP}$", "Vì $\\text{phản}$ $\\text{ứng}$ $\\text{Pyruvat Kinase}$ $\\text{(Glycolysis)}$ $\\text{là}$ $\\text{không}$ $\\text{thể}$ $\\text{đảo}$ $\\text{ngược}$ $\\text{nên}$ $\\text{phải}$ $\\text{dùng}$ $\\text{con đường}$ $\\text{PC}$ $\\rightarrow$ $\\text{OAA}$ $\\rightarrow$ $\\text{PEP}$", "Vì $\\text{nó}$ $\\text{tạo}$ $\\text{ra NADPH}$", "Vì $\\text{nó}$ $\\text{hoạt}$ $\\text{hóa}$ $\\text{Insulin}$"],
+            c: 1,
+            exp: "$\\text{PC}$ $\\text{là}$ $\\text{một}$ $\\text{trong}$ $\\text{ba}$ $\\text{enzyme}$ $\\text{vượt}$ $\\text{qua}$ $\\text{các}$ $\\text{bước}$ $\\text{không}$ $\\text{thuận}$ $\\text{nghịch}$ $\\text{của Glycolysis}$. $\\text{Nó}$ $\\text{chuyển}$ $\\text{Pyruvat}$ $\\rightarrow$ $\\text{OAA}$, $\\text{sau}$ $\\text{đó}$ $\\text{OAA}$ $\\rightarrow$ $\\text{PEP}$ $\\text{(nhờ PEP}$-$\text{CK)}$ $\\text{để}$ $\\text{tiếp}$ $\\text{tục}$ $\\text{quá}$ $\\text{trình}$ $\\text{tạo Glucose}$.",
+            color: 2
+        },
+        {
+            q: "Tại $\\text{sao}$ $\\text{Glucose}$ $\\text{vào}$ $\\text{Hồng}$ $\\text{cầu}$ $\\text{không}$ $\\text{bị}$ $\\text{ảnh}$ $\\text{hưởng}$ $\\text{bởi Insulin}$?",
+            a: ["Hồng $\\text{cầu}$ $\\text{không}$ $\\text{có}$ $\\text{receptor}$ $\\text{Insulin}$", "Hồng $\\text{cầu}$ $\\text{sử}$ $\\text{dụng}$ $\\text{chất}$ $\\text{vận}$ $\\text{chuyển}$ $\\text{Glucose}$ $\\text{GLUT}1$, $\\text{có}$ $\\text{tính}$ $\\text{độc}$ $\\text{lập}$ $\\text{với Insulin}$ $\\text{và}$ $\\text{được}$ $\\text{bão}$ $\\text{hòa}$ $\\text{ở}$ $\\text{nồng}$ $\\text{độ}$ $\\text{Glucose}$ $\\text{bình}$ $\\text{thường}$", "Hồng $\\text{cầu}$ $\\text{chỉ}$ $\\text{có}$ $\\text{GLUT}4$", "Insulin $\\text{bị}$ $\\text{phân}$ $\\text{hủy}$ $\\text{ở}$ $\\text{Hồng}$ $\\text{cầu}$"],
+            c: 1,
+            exp: "GLUT1 $\\text{là}$ $\\text{chất}$ $\\text{vận}$ $\\text{chuyển}$ $\\text{cơ}$ $\\text{bản}$ $\\text{(basal)}$ $\\text{ở}$ $\\text{nhiều}$ $\\text{tế}$ $\\text{bào}$ ($\text{Hồng}$ $\\text{cầu}$, $\\text{Não}$) $\\text{và}$ $\\text{luôn}$ $\\text{luôn}$ $\\text{hoạt}$ $\\text{động}$, $\\text{không}$ $\\text{cần}$ $\\text{sự}$ $\\text{điều}$ $\\text{khiển}$ $\\text{của}$ $\\text{Insulin}$.",
+            color: 2
+        },
+        {
+            q: "Trong $\\text{tình trạng}$ $\\text{Acid Lactic}$ $\\text{máu}$ $\\text{nặng}$, $\\text{việc}$ $\\text{truyền}$ $\\text{thêm}$ $\\text{Glucose}$ $\\text{từ}$ $\\text{bên}$ $\\text{ngoài}$ $\\text{có}$ $\\text{thể}$ $\\text{làm}$ $\\text{tăng}$ $\\text{Lactate}$ $\\text{hơn}$. $\\text{Nguyên}$ $\\text{nhân}$ $\\text{là}$ $\\text{gì}$?",
+            a: ["Glucose $\\text{ức}$ $\\text{chế}$ $\\text{Pyruvat Kinase}$", "Tăng $\\text{cung}$ $\\text{cấp Glucose}$ $\\text{làm}$ $\\text{tăng}$ $\\text{cơ}$ $\\text{chất}$ $\\text{cho}$ $\\text{Đường}$ $\\text{phân}$ $\\text{kỵ}$ $\\text{khí}$ $\\text{đã}$ $\\text{tăng}$ $\\text{cường}$ $\\text{trước}$ $\\text{đó}$", "Glucose $\\text{hoạt}$ $\\text{hóa}$ $\\text{G}6\text{PD}$", "Glucose $\\text{làm}$ $\\text{giảm}$ $\\text{Hồng}$ $\\text{cầu}$"],
+            c: 1,
+            exp: "Trong $\\text{sốc}$ ($\text{thiếu}$ $\\text{Oxy}$), $\\text{Glycolysis}$ $\\text{kỵ}$ $\\text{khí}$ $\\text{tăng}$ $\\text{tối}$ $\\text{đa}$ $\\text{để}$ $\\text{sản}$ $\\text{xuất}$ $\\text{ATP}$. $\\text{Truyền}$ $\\text{thêm}$ $\\text{Glucose}$ $\\text{chỉ}$ $\\text{cung}$ $\\text{cấp}$ $\\text{thêm}$ $\\text{cơ}$ $\\text{chất}$ $\\text{để}$ $\\text{chuyển}$ $\\text{thành}$ $\\text{Lactate}$ $\\text{mà}$ $\\text{không}$ $\\text{giải}$ $\\text{quyết}$ $\\text{nguyên}$ $\\text{nhân}$ $\\text{gốc}$ ($\text{thiếu}$ $\\text{Oxy}$).",
+            color: 2
+        },
+        {
+            q: "Thuốc $\\text{Sulfonylurea}$ ($\text{điều}$ $\\text{trị}$ $\\text{ĐTĐ}$ $\\text{type}$ 2) $\\text{kích}$ $\\text{thích}$ $\\text{tuyến}$ $\\text{tụy}$ $\\text{tăng}$ $\\text{tiết}$ $\\text{Insulin}$ $\\text{bằng}$ $\\text{cách}$ $\\text{nào}$?",
+            a: ["Ức chế $\\text{Glucagon}$", "Hoạt $\\text{hóa}$ $\\text{Pyruvat Carboxylase}$", "Ức chế $\\text{kênh Kali}$ $\\text{(K}^{+}$) $\\text{phụ}$ $\\text{thuộc}$ $\\text{ATP}$ $\\text{trên}$ $\\text{tế}$ $\\text{bào}$ $\\text{beta}$, $\\text{gây}$ $\\text{khử}$ $\\text{cực}$ $\\text{màng}$ $\\text{và}$ $\\text{giải}$ $\\text{phóng Insulin}$", "Tăng $\\text{Acetyl CoA}$ $\\text{ở}$ $\\text{Ty}$ $\\text{thể}$"],
+            c: 2,
+            exp: "$\\text{Sulfonylurea}$ $\\text{gắn}$ $\\text{và}$ $\\text{ức}$ $\\text{chế}$ $\\text{kênh K}^{+}$-$\text{ATP}$ $\\text{trên}$ $\\text{tế}$ $\\text{bào}$ $\\text{beta}$ $\\text{tụy}$, $\\text{gây}$ $\\text{mất}$ $\\text{phân}$ $\\text{cực}$ $\\text{màng}$ $\\text{và}$ $\\text{mở}$ $\\text{kênh Ca}^{2+}$ $\\text{điện}$ $\\text{thế}$, $\\text{dẫn}$ $\\text{đến}$ $\\text{giải}$ $\\text{phóng}$ $\\text{Insulin}$.",
+            color: 2
+        },
+        {
+            q: "Tại $\\text{sao}$ $\\text{bệnh}$ $\\text{nhân}$ $\\text{Thiếu}$ $\\text{PFK}-1$ ($\text{Phosphofructokinase}$-1) $\\text{ở}$ $\\text{cơ}$ $\\text{lại}$ $\\text{bị}$ $\\text{yếu}$ $\\text{cơ}$ $\\text{và}$ $\\text{tan}$ $\\text{cơ}$ $\\text{khi}$ $\\text{gắng}$ $\\text{sức}$?",
+            a: ["PFK-1 $\\text{cung}$ $\\text{cấp}$ $\\text{Ribose}-5-\text{P}$", "$\text{PFK}-1$ $\\text{là}$ $\\text{enzyme}$ $\\text{điều}$ $\\text{hòa}$ $\\text{chủ}$ $\\text{chốt}$ $\\text{của}$ $\\text{Đường}$ $\\text{phân}$ $\\text{cung}$ $\\text{cấp}$ $\\text{năng}$ $\\text{lượng}$ $\\text{cho}$ $\\text{cơ}$, $\\text{thiếu}$ $\\text{PFK}-1$ $\\text{gây}$ $\\text{thiếu}$ $\\text{năng}$ $\\text{lượng}$ $\\text{cấp}$ $\\text{tính}$", "PFK-1 $\\text{phân}$ $\\text{hủy}$ $\\text{Lactate}$", "PFK-1 $\\text{làm}$ $\\text{tăng}$ $\\text{G}6\text{PD}$"],
+            c: 1,
+            exp: "$\\text{Đường}$ $\\text{phân}$ $\\text{là}$ $\\text{nguồn}$ $\\text{ATP}$ $\\text{quan}$ $\\text{trọng}$ $\\text{nhất}$ $\\text{để}$ $\\text{cung}$ $\\text{cấp}$ $\\text{năng}$ $\\text{lượng}$ $\\text{khi}$ $\\text{cơ}$ $\\text{hoạt}$ $\\text{động}$ $\\text{mạnh}$. $\\text{Thiếu}$ $\\text{PFK}-1$ $\\text{làm}$ $\\text{cản}$ $\\text{trở}$ $\\text{quá}$ $\\text{trình}$ $\\text{này}$, $\\text{gây}$ $\\text{suy}$ $\\text{yếu}$ $\\text{cơ}$ $\\text{và}$ $\\text{tan}$ $\\text{cơ}$.",
+            color: 2
+        },
+        {
+            q: "Cơ $\\text{chế}$ $\\text{nào}$ $\\text{sau}$ $\\text{đây}$ $\\text{giải}$ $\\text{thích}$ $\\text{tại}$ $\\text{sao}$ $\\text{tăng}$ $\\text{Aldosterone}$ $\\text{(như}$ $\\text{trong}$ $\\text{Hội}$ $\\text{chứng Conn)}$ $\\text{có}$ $\\text{thể}$ $\\text{gây}$ $\\text{Hạ}$ $\\text{Kali}$ $\\text{máu}$ $\\text{và}$ $\\text{rối}$ $\\text{loạn}$ $\\text{Glucose}$ $\\text{máu}$?",
+            a: ["Tăng $\\text{Aldosterone}$ $\\text{ức}$ $\\text{chế}$ $\\text{tái}$ $\\text{hấp}$ $\\text{thu}$ $\\text{Na}^{+}$", "Aldosterone $\\text{hoạt}$ $\\text{hóa}$ $\\text{PFK}-1$", "Tăng $\\text{Aldosterone}$ $\\text{thúc}$ $\\text{đẩy}$ $\\text{bơm}$ $\\text{Na}^{+}/\text{K}^{+}$-$\text{ATPase}$ $\\text{làm}$ $\\text{tăng}$ $\\text{bài}$ $\\text{xuất}$ $\\text{K}^{+}$ $\\text{và}$ $\\text{rối}$ $\\text{loạn}$ $\\text{điện}$ $\\text{giải}$ $\\text{cần}$ $\\text{thiết}$ $\\text{cho}$ $\\text{chuyển}$ $\\text{hóa}$ $\\text{Glucose}$", "Aldosterone $\\text{chuyển}$ $\\text{thành}$ $\\text{Insulin}$"],
+            c: 2,
+            exp: "$\\text{Aldosterone}$ $\\text{làm}$ $\\text{tăng}$ $\\text{tái}$ $\\text{hấp}$ $\\text{thu}$ $\\text{Na}^{+}$ $\\text{và}$ $\\text{bài}$ $\\text{xuất}$ $\\text{K}^{+}$ $\\text{ở}$ $\\text{ống}$ $\\text{thận}$ $\\text{(qua}$ $\\text{bơm}$ $\\text{Na}^{+}/\text{K}^{+}$-$\text{ATPase}$). $\\text{Hạ}$ $\\text{Kali}$ $\\text{máu}$ $\\text{nghiêm}$ $\\text{trọng}$ $\\text{ảnh}$ $\\text{hưởng}$ $\\text{đến}$ $\\text{chức}$ $\\text{năng}$ $\\text{tế}$ $\\text{bào}$ $\\text{beta}$ $\\text{tụy}$ $\\text{(giảm}$ $\\text{tiết}$ $\\text{Insulin)}$ $\\text{và}$ $\\text{dẫn}$ $\\text{đến}$ $\\text{rối}$ $\\text{loạn}$ $\\text{dung}$ $\\text{nạp}$ $\\text{Glucose}$.",
+            color: 2
+        },
+        {
+            q: "Cơ $\\text{chế}$ $\\text{nào}$ $\\text{giải}$ $\\text{thích}$ $\\text{việc}$ $\\text{Acetyl CoA}$ $\\text{ở Gan}$ $\\text{có}$ $\\text{thể}$ $\\text{tăng}$ $\\text{Tân}$ $\\text{tạo}$ $\\text{đường}$ $\\text{khi}$ $\\text{mức}$ $\\text{Insulin}$ $\\text{thấp}$?",
+            a: ["Acetyl CoA $\\text{trực}$ $\\text{tiếp}$ $\\text{tạo}$ $\\text{OAA}$", "Acetyl CoA $\\text{hoạt}$ $\\text{hóa}$ $\\text{dị}$ $\\text{lập}$ $\\text{thể}$ $\\text{của Pyruvat}$ $\\text{Carboxylase}$ ($\text{PC}$), $\\text{là}$ $\\text{enzyme}$ $\\text{quan}$ $\\text{trọng}$ $\\text{khởi}$ $\\text{đầu}$ $\\text{Gluconeogenesis}$ $\\text{từ Pyruvat}$", "Acetyl CoA $\\text{chuyển}$ $\\text{thành}$ $\\text{F}2,6\text{BP}$", "Acetyl CoA $\\text{ức}$ $\\text{chế}$ $\\text{Glucokinase}$"],
+            c: 1,
+            exp: "Acetyl $\\text{CoA}$ $\\text{(chủ}$ $\\text{yếu}$ $\\text{từ}$ $\\text{thoái}$ $\\text{hóa}$ $\\text{Acid béo}$ $\\text{khi}$ $\\text{đói)}$ $\\text{là}$ $\\text{chất}$ $\\text{hoạt}$ $\\text{hóa}$ $\\text{Allosteric}$ $\\text{mạnh}$ $\\text{nhất}$ $\\text{của PC}$. $\\text{Nó}$ $\\text{tín}$ $\\text{hiệu}$ $\\text{Gan}$ $\\text{đang}$ $\\text{có}$ $\\text{đủ}$ $\\text{năng}$ $\\text{lượng}$ $\\text{từ}$ $\\text{Lipid}$ $\\text{và}$ $\\text{nên}$ $\\text{dùng}$ $\\text{Pyruvat}$ $\\text{để}$ $\\text{tạo}$ $\\text{Glucose}$ $\\text{cho}$ $\\text{mô}$ $\\text{khác}$.",
+            color: 2
+        },
+        {
+            q: "Tại $\\text{sao}$ $\\text{Bệnh}$ $\\text{ứ}$ $\\text{đọng Glycogen}$ $\\text{Type}$ $\\text{IV}$ $\\text{(Thiếu}$ $\\text{Enzym}$ $\\text{tạo}$ $\\text{nhánh)}$ $\\text{lại}$ $\\text{gây}$ $\\text{ra}$ $\\text{tổn}$ $\\text{thương}$ $\\text{Gan}$ $\\text{nghiêm}$ $\\text{trọng}$ $\\text{và}$ $\\text{thường}$ $\\text{dẫn}$ $\\text{đến}$ $\\text{xơ}$ $\\text{gan}$?",
+            a: ["Vì $\\text{sự}$ $\\text{ứ}$ $\\text{đọng}$ $\\text{các}$ $\\text{chuỗi Glycogen}$ $\\text{dài}$, $\\text{không}$ $\\text{nhánh}$ $\\text{gây}$ $\\text{độc}$ $\\text{tế}$ $\\text{bào}$ $\\text{và}$ $\\text{tạo}$ $\\text{phản}$ $\\text{ứng}$ $\\text{miễn}$ $\\text{dịch}$ $\\text{gây}$ $\\text{xơ}$ $\\text{hóa}$", "Glycogen $\\text{tạo}$ $\\text{nhánh}$ $\\text{tăng}$ $\\text{G}6\text{Pase}$", "Tăng $\\text{F}2,6\text{BP}$", "Giảm $\\text{Aldolase B}$"],
+            c: 0,
+            exp: "Glycogen $\\text{không}$ $\\text{nhánh}$ $\\text{có}$ $\\text{độ}$ $\\text{hòa}$ $\\text{tan}$ $\\text{thấp}$ $\\text{hơn}$ $\\text{và}$ $\\text{dễ}$ $\\text{kết}$ $\\text{tủa}$. $\\text{Sự}$ $\\text{tích}$ $\\text{tụ}$ $\\text{của}$ $\\text{Glycogen}$ $\\text{có}$ $\\text{cấu}$ $\\text{trúc}$ $\\text{bất}$ $\\text{thường}$ $\\text{(dạng Amylopectinosis)}$ $\\text{trong}$ $\\text{Gan}$ $\\text{và}$ $\\text{Cơ}$ $\\text{gây}$ $\\text{tổn}$ $\\text{thương}$ $\\text{cơ}$ $\\text{quan}$ $\\text{nghiêm}$ $\\text{trọng}$ $\\text{hơn}$ $\\text{các}$ $\\text{loại}$ $\\text{GSD}$ $\\text{khác}$.",
+            color: 2
+        },
+        {
+            q: "Tác $\\text{dụng}$ $\\text{của}$ $\\text{Insulin}$ $\\text{lên}$ $\\text{vận}$ $\\text{chuyển}$ $\\text{Glucose}$ $\\text{vào}$ $\\text{tế}$ $\\text{bào}$ $\\text{Cơ}$ $\\text{và}$ $\\text{Mỡ}$ $\\text{là}$ $\\text{gì}$?",
+            a: ["Ức $\\text{chế}$ $\\text{GLUT}4$ $\\text{trên}$ $\\text{màng}$ $\\text{tế}$ $\\text{bào}$", "Kích $\\text{thích}$ $\\text{sự}$ $\\text{di}$ $\\text{chuyển}$ $\\text{của}$ $\\text{chất}$ $\\text{vận}$ $\\text{chuyển}$ $\\text{Glucose}$ $\\text{GLUT}4$ $\\text{từ}$ $\\text{bào}$ $\\text{tương}$ $\\text{ra}$ $\\text{màng}$ $\\text{tế}$ $\\text{bào}$", "Hoạt $\\text{hóa}$ $\\text{GLUT}2$", "Ức $\\text{chế}$ $\\text{SGLT}1$"],
+            c: 1,
+            exp: "$\\text{GLUT}4$ $\\text{là}$ $\\text{chất}$ $\\text{vận}$ $\\text{chuyển}$ $\\text{Glucose}$ $\\text{đặc}$ $\\text{hiệu}$ $\\text{ở}$ $\\text{Cơ}$ $\\text{và}$ $\\text{Mỡ}$, $\\text{được}$ $\\text{điều}$ $\\text{hòa}$ $\\text{bằng}$ $\\text{Insulin}$. $\\text{Khi}$ $\\text{có}$ $\\text{Insulin}$, $\\text{GLUT}4$ $\\text{sẽ}$ $\\text{từ}$ $\\text{túi}$ $\\text{nội}$ $\\text{bào}$ $\\text{di}$ $\\text{chuyển}$ $\\text{ra}$ $\\text{màng}$, $\\text{làm}$ $\\text{tăng}$ $\\text{khả}$ $\\text{năng}$ $\\text{hấp}$ $\\text{thu}$ $\\text{Glucose}$ $\\text{của}$ $\\text{mô}$ $\\text{lên}$ $\\text{nhiều}$ $\\text{lần}$.",
+            color: 2
+        },
+        {
+            q: "Tại $\\text{sao}$ $\\text{Glycogen}$ $\\text{cơ}$ $\\text{lại}$ $\\text{cung}$ $\\text{cấp}$ $\\text{Glucose}$ $\\text{cho}$ $\\text{Cơ}$ $\\text{hoạt}$ $\\text{động}$ $\\text{nhanh}$ $\\text{hơn}$ $\\text{rất}$ $\\text{nhiều}$ $\\text{so}$ $\\text{với}$ $\\text{Glucose}$ $\\text{từ}$ $\\text{máu}$ $\\text{lúc}$ $\\text{đầu}$ $\\text{gắng}$ $\\text{sức}$?",
+            a: ["Glycogen $\\text{cơ}$ $\\text{thoái}$ $\\text{hóa}$ $\\text{tạo}$ $\\text{ra}$ $\\text{G}6\text{P}$ $\\text{mà}$ $\\text{không}$ $\\text{tiêu}$ $\\text{tốn}$ $\\text{ATP}$ $\\text{ban}$ $\\text{đầu}$ $\\text{như}$ $\\text{khi}$ $\\text{hấp}$ $\\text{thu}$ $\\text{Glucose}$ $\\text{máu}$", "Glycogen $\\text{là}$ $\\text{nguồn}$ $\\text{protein}$", "Glycogen $\\text{hoạt}$ $\\text{hóa}$ $\\text{Insulin}$", "Glycogen $\\text{ức}$ $\\text{chế}$ $\\text{LDH}$"],
+            c: 0,
+            exp: "$\\text{Thoái}$ $\\text{hóa}$ $\\text{Glycogen}$ $\\text{(Glycogenolysis)}$ $\\text{tạo}$ $\\text{ra}$ $\\text{G}6\text{P}$ $\\text{trực}$ $\\text{tiếp}$ $\\text{(nhờ}$ $\\text{Phosphorylase)}$, $\\text{bỏ}$ $\\text{qua}$ $\\text{bước}$ $\\text{phosphoryl}$ $\\text{hóa}$ $\\text{tiêu}$ $\\text{tốn}$ $\\text{1}$ $\\text{ATP}$ $\\text{(Hexokinase)}$ $\\text{so}$ $\\text{với}$ $\\text{Glucose}$ $\\text{máu}$. $\\text{Vì}$ $\\text{thế}$ $\\text{nó}$ $\\text{cung}$ $\\text{cấp}$ $\\text{năng}$ $\\text{lượng}$ $\\text{nhanh}$ $\\text{hơn}$ $\\text{và}$ $\\text{có}$ $\\text{lợi}$ $\\text{hơn}$ $\\text{về}$ $\\text{mặt}$ $\\text{ATP}$ $\\text{ròng}$.",
+            color: 2
+        }
+    ];
+
+    // --- CÁC HÀM XỬ LÝ QUIZ (Đảm bảo tính ổn định) ---
+
+    // Hàm khởi tạo và hiển thị câu hỏi
+    function renderQuiz() {
+        try {
+            const form = document.getElementById('quizForm');
+            if (!form) return;
+            form.innerHTML = ''; 
+            
+            // Xáo trộn thứ tự câu hỏi
+            const shuffledData = [...quizData].map((item, index) => ({...item, originalIndex: index})).sort(() => Math.random() - 0.5);
+
+            shuffledData.forEach((item, index) => {
+                const qNum = index + 1;
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.setAttribute('data-original-index', item.originalIndex); // Lưu chỉ số gốc để chấm điểm chính xác
+
+                const levelText = document.createElement('div');
+                levelText.className = `question-level`;
+                levelText.textContent = `[Mức độ: Vận dụng Lâm sàng]`;
+                card.appendChild(levelText);
+
+                const questionText = document.createElement('div');
+                questionText.className = 'question-text';
+                questionText.textContent = `Câu ${qNum}: ${item.q}`;
+                card.appendChild(questionText);
+
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'options';
+                optionsDiv.id = `options-${qNum}`;
+                
+                if (Array.isArray(item.a)) {
+                    item.a.forEach((option, i) => {
+                        const label = document.createElement('label');
+                        const input = document.createElement('input');
+                        input.type = 'radio';
+                        input.name = `q${qNum}`;
+                        input.value = i;
+                        
+                        label.appendChild(input);
+                        label.appendChild(document.createTextNode(` ${String.fromCharCode(65 + i)}. ${option}`)); 
+                        optionsDiv.appendChild(label);
+                    });
+                } 
+                card.appendChild(optionsDiv);
+
+                const explanationDiv = document.createElement('div');
+                explanationDiv.className = 'explanation';
+                explanationDiv.id = `explanation-${qNum}`;
+                const strongEl = document.createElement('strong');
+                strongEl.textContent = 'Giải thích: ';
+                explanationDiv.appendChild(strongEl);
+                explanationDiv.appendChild(document.createTextNode(item.exp || 'Không có giải thích.'));
+                card.appendChild(explanationDiv);
+
+                form.appendChild(card);
+            });
+        } catch (error) {
+            const form = document.getElementById('quizForm');
+            if(form) form.innerHTML = "<p style='color:red;'>Đã xảy ra lỗi khi tải câu hỏi. Vui lòng kiểm tra console (F12).</p>";
+        }
+    }
+
+    // Hàm chấm điểm
+    function scoreQuiz() {
+         try {
+            const resultDiv = document.getElementById('result');
+            const form = document.getElementById('quizForm');
+            if (!form || !resultDiv) return;
+            let score = 0;
+            const totalQuestions = quizData.length;
+
+            const renderedQuestions = form.querySelectorAll('.question-card');
+            
+            renderedQuestions.forEach((card, index) => {
+                const qNum = index + 1;
+                const originalIndex = parseInt(card.getAttribute('data-original-index'));
+                const item = quizData[originalIndex]; // Lấy câu hỏi từ data gốc
+
+                const nameAttribute = `q${qNum}`;
+                const selectedOption = form.querySelector(`input[name="${nameAttribute}"]:checked`);
+                
+                const explanationDiv = card.querySelector('.explanation');
+                const optionsDiv = card.querySelector('.options');
+                
+                if (!item || !explanationDiv || !optionsDiv) return;
+
+                card.classList.remove('incorrect-card', 'correct-card');
+                optionsDiv.querySelectorAll('label').forEach(label => {
+                    label.classList.remove('selected-correct', 'selected-incorrect', 'unselected-correct');
+                });
+
+                const correctLabelElement = optionsDiv.querySelector(`input[name="${nameAttribute}"][value="${item.c}"]`);
+                if (!correctLabelElement) return;
+                const correctLabel = correctLabelElement.closest('label');
+                if (!correctLabel) return;
+                
+                if (selectedOption) {
+                    const selectedValue = parseInt(selectedOption.value);
+                    const selectedLabel = selectedOption.closest('label');
+                    if (!selectedLabel) return;
+
+                    if (selectedValue === item.c) {
+                        score++;
+                        card.classList.add('correct-card');
+                        selectedLabel.classList.add('selected-correct');
+                    } else {
+                        card.classList.add('incorrect-card');
+                        selectedLabel.classList.add('selected-incorrect');
+                        correctLabel.classList.add('unselected-correct'); 
+                    }
+                } else {
+                    card.classList.add('incorrect-card');
+                    correctLabel.classList.add('unselected-correct'); 
+                }
+                
+                explanationDiv.style.display = 'block'; 
+            });
+
+            resultDiv.style.display = 'block';
+            const scorePercentage = totalQuestions > 0 ? (score / totalQuestions) * 100 : 0;
+            resultDiv.style.backgroundColor = scorePercentage >= 70 ? '#d4edda' : '#f8d7da';
+            resultDiv.style.color = scorePercentage >= 70 ? '#155724' : '#721c24';
+            resultDiv.innerHTML = `
+                <h2>Kết Quả Tổng Hợp:</h2>
+                <p>Bạn đã trả lời đúng <strong>${score}/${totalQuestions}</strong> câu.</p>
+                <p>Tỷ lệ: <strong>${scorePercentage.toFixed(2)}%</strong></p>
+            `;
+
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        } catch(error) {
+             const resultDiv = document.getElementById('result');
+             if (resultDiv) {
+                 resultDiv.style.display = 'block';
+                 resultDiv.innerHTML = "<p style='color:red;'>Đã xảy ra lỗi khi chấm điểm. Vui lòng kiểm tra console (F12).</p>";
+             }
+        }
+    }
+
+    // Hàm làm lại bài
+    function resetQuiz() {
+         try {
+            const form = document.getElementById('quizForm');
+             if (form) form.reset();
+            const resultDiv = document.getElementById('result');
+             if (resultDiv) resultDiv.style.display = 'none';
+            
+            document.querySelectorAll('.question-card').forEach(card => {
+                card.classList.remove('incorrect-card', 'correct-card');
+            });
+            document.querySelectorAll('.options label').forEach(label => {
+                label.classList.remove('selected-correct', 'selected-incorrect', 'unselected-correct');
+            });
+            document.querySelectorAll('.explanation').forEach(exp => {
+                exp.style.display = 'none';
+            });
+
+            // Tải lại quiz để có thứ tự câu hỏi mới
+            renderQuiz();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (error) {
+            console.error("Error during resetQuiz:", error);
+        }
+    }
+
+    // Sử dụng DOMContentLoaded để đảm bảo HTML sẵn sàng
+    document.addEventListener('DOMContentLoaded', renderQuiz);
+
+</script>
+
+</body>
+</html>
